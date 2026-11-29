@@ -262,6 +262,8 @@ export type ValidationResult = {
   slug: string;
   status: string;
   errors: string[];
+  /** Non-blocking findings the agent must surface at the Review Gate */
+  warnings: string[];
 };
 
 export type ListPayload = {

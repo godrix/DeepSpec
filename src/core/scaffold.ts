@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { ROOT_DIR } from './brand.js';
 import { ensureDir, writeFileIfAbsent } from './fs-actions.js';
 import { buildManifest, serializeManifest } from './manifest.js';
+import { INDEX_FILE, renderIndex } from './task-index.js';
 import { emptyTrackingMap, serializeTrackingMap } from './tracking.js';
 
 const MANIFEST_PATH = `${ROOT_DIR}/manifest.json`;
@@ -47,6 +48,10 @@ const bootstrapJobs = (
   {
     relativePath: `${ROOT_DIR}/memory.md`,
     contents: templates.memory.contents,
+  },
+  {
+    relativePath: `${ROOT_DIR}/${INDEX_FILE}`,
+    contents: renderIndex([]),
   },
   ...SPECS_DIRS.map((relativePath) => ({
     relativePath,

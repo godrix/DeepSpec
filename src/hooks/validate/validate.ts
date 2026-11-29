@@ -3,6 +3,23 @@ import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { resolveSpecRoot } from '../../core/brand.js';
 import { parseStatus } from '../../core/status.js';
+import { countOpenQuestions } from '../../core/task-index.js';
+
+/** Lists `- [ ] AC-n` items under `## Acceptance Criteria Status`, ignoring explicitly deferred ones */
+export const uncheckedAcceptance = (report: string): string[] => {
+  const section = report.match(
+    /(?:^|\n)## Acceptance Criteria Status\n([\s\S]*?)(?=\n## |$)/
+  )?.[1];
+
+  if (!section) return [];
+
+  return section
+    .split('\n')
+    .map((line) => line.match(/^\s*-\s*\[ \]\s*(AC-\d+)(.*)$/))
+    .filter((match): match is RegExpMatchArray => match !== null)
+    .filter((match) => !/deferred/i.test(match[2]))
+    .map((match) => match[1]);
+};
 
 const VALID_STATUSES = [
   '[PENDING]',
@@ -59,15 +76,22 @@ export const validateTask = async (
       slug,
       status: 'missing',
       errors: [`Task "${slug}" not found in drafts, active, or archive`],
+      warnings: [],
     };
 
+  const warnings: string[] = [];
   const base = taskDir(targetDir, slug, stageFolder, rootDir);
-  const [reportContents, approachContents, businessContents] =
-    await Promise.all([
-      readFile(join(base, 'COMPLETION_REPORT.md'), 'utf8'),
-      readFile(join(base, 'APPROACH.md'), 'utf8'),
-      readFile(join(base, 'BUSINESS_CONTEXT.md'), 'utf8'),
-    ]);
+  const [
+    reportContents,
+    approachContents,
+    businessContents,
+    questionsContents,
+  ] = await Promise.all([
+    readFile(join(base, 'COMPLETION_REPORT.md'), 'utf8'),
+    readFile(join(base, 'APPROACH.md'), 'utf8'),
+    readFile(join(base, 'BUSINESS_CONTEXT.md'), 'utf8'),
+    readFile(join(base, 'OPEN_QUESTIONS.md'), 'utf8').catch(() => ''),
+  ]);
 
   const status = parseStatus(reportContents);
 
@@ -89,11 +113,26 @@ export const validateTask = async (
   if (!reportContents.includes('# [C] COMPLETION REPORT'))
     errors.push('COMPLETION_REPORT.md missing title marker');
 
+  const openQuestions = countOpenQuestions(questionsContents);
+
+  if (openQuestions > 0)
+    warnings.push(
+      `OPEN_QUESTIONS.md has ${openQuestions} open question(s) — resolve or confirm they are non-blocking`
+    );
+
+  const pendingAcs = uncheckedAcceptance(reportContents);
+
+  if (pendingAcs.length > 0)
+    warnings.push(
+      `Acceptance Criteria not checked in COMPLETION_REPORT.md: ${pendingAcs.join(', ')}`
+    );
+
   return {
     valid: errors.length === 0,
     slug,
     status,
     errors,
+    warnings,
   };
 };
 

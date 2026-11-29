@@ -10,6 +10,7 @@ import {
   serializeTrackingMap,
   writeTrackingMap,
 } from '../../core/tracking.js';
+import { refreshIndex } from '../../core/task-index.js';
 
 export const trackEntries = (
   map: TrackingMap,
@@ -38,6 +39,8 @@ export const track = async (
 
   if (serializeTrackingMap(map) !== serializeTrackingMap(result.updatedMap))
     await writeTrackingMap(targetDir, result.updatedMap);
+
+  await refreshIndex(targetDir);
 
   return `${JSON.stringify({ classifications: result.classifications }, null, 2)}\n`;
 };

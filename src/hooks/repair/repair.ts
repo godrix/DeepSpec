@@ -14,6 +14,7 @@ import {
   serializeTrackingMap,
   writeTrackingMap,
 } from '../../core/tracking.js';
+import { refreshIndex } from '../../core/task-index.js';
 
 const orphanReason = (
   entry: TrackingEntry,
@@ -68,6 +69,8 @@ export const repair = async (
 
   if (serializeTrackingMap(map) !== serializeTrackingMap(result.updatedMap))
     await writeTrackingMap(targetDir, result.updatedMap);
+
+  await refreshIndex(targetDir);
 
   return `${JSON.stringify(
     {
