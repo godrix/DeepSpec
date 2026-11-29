@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+
+// src/hooks/validate/index.ts
+import { cwd } from "node:process";
+
+// src/cli/run-hook.ts
+import process, { argv, stderr, stdout } from "node:process";
+import { pathToFileURL } from "node:url";
+var runHook = async (moduleUrl, handler) => {
+  if (moduleUrl === pathToFileURL(argv[1]).href)
+    try {
+      stdout.write(await handler(argv.slice(2)));
+    } catch (error) {
+      stderr.write(`${error instanceof Error ? error.message : String(error)}
+`), process.exitCode = 1;
+    }
+};
+
+// src/hooks/validate/validate.ts
+import { access as access2, readFile } from "node:fs/promises";
+import { join as join2 } from "node:path";
+
+// src/core/brand.ts
+import { access } from "node:fs/promises";
+import { join } from "node:path";
+var ROOT_DIR = ".deepspec", LEGACY_ROOT_DIR = ".spec.md";
+var resolveSpecRoot = async (workspacePath) => {
+  try {
+    return await access(join(workspacePath, ROOT_DIR)), ROOT_DIR;
+  } catch {
+    try {
+      return await access(join(workspacePath, LEGACY_ROOT_DIR)), LEGACY_ROOT_DIR;
+    } catch {
+      return ROOT_DIR;
+    }
+  }
+};
+
+// src/core/status.ts
+var STATUS_PATTERN = /\*\*Status:\*\*\s*`(\[PENDING\]|\[IN PROGRESS\]|\[IN REVIEW\]|\[DONE\]|\[DISCARDED\])`/, parseStatus = (contents) => {
+  let match = contents.match(STATUS_PATTERN);
+  return match ? match[1] : "unknown";
+};
+
+// src/core/task-index.ts
+var countOpenQuestions = (contents) => contents.replace(/<!--[\s\S]*?-->/g, "").match(/\*\*Status:\*\*\s*open\b/gi)?.length ?? 0;
+
+// src/hooks/validate/validate.ts
+var uncheckedAcceptance = (report) => {
+  let section = report.match(
+    /(?:^|\n)## Acceptance Criteria Status\n([\s\S]*?)(?=\n## |$)/
+  )?.[1];
+  return section ? section.split(`
+`).map((line) => line.match(/^\s*-\s*\[ \]\s*(AC-\d+)(.*)$/)).filter((match) => match !== null).filter((match) => !/deferred/i.test(match[2])).map((match) => match[1]) : [];
+}, VALID_STATUSES = [
+  "[PENDING]",
+  "[IN PROGRESS]",
+  "[IN REVIEW]",
+  "[DONE]",
+  "[DISCARDED]"
+], STAGE_FOLDERS = ["drafts", "active", "archive"], taskDir = (targetDir, slug, stageFolder, rootDir) => join2(targetDir, rootDir, "specs", stageFolder, slug), findTaskFolder = async (targetDir, slug, rootDir) => {
+  for (let stageFolder of STAGE_FOLDERS)
+    try {
+      return await access2(
+        join2(
+          taskDir(targetDir, slug, stageFolder, rootDir),
+          "COMPLETION_REPORT.md"
+        )
+      ), stageFolder;
+    } catch {
+      continue;
+    }
+}, validateTask = async (targetDir, slug, expectStatus) => {
+  let rootDir = await resolveSpecRoot(targetDir), errors = [], stageFolder = await findTaskFolder(targetDir, slug, rootDir);
+  if (!stageFolder)
+    return {
+      valid: !1,
+      slug,
+      status: "missing",
+      errors: [`Task "${slug}" not found in drafts, active, or archive`],
+      warnings: []
+    };
+  let warnings = [], base = taskDir(targetDir, slug, stageFolder, rootDir), [
+    reportContents,
+    approachContents,
+    businessContents,
+    questionsContents
+  ] = await Promise.all([
+    readFile(join2(base, "COMPLETION_REPORT.md"), "utf8"),
+    readFile(join2(base, "APPROACH.md"), "utf8"),
+    readFile(join2(base, "BUSINESS_CONTEXT.md"), "utf8"),
+    readFile(join2(base, "OPEN_QUESTIONS.md"), "utf8").catch(() => "")
+  ]), status = parseStatus(reportContents);
+  VALID_STATUSES.includes(status) || errors.push(`Invalid status: ${status}`), expectStatus && status !== expectStatus && errors.push(`Expected status ${expectStatus}, found ${status}`), approachContents.includes("## Execution Plan") || errors.push("APPROACH.md missing ## Execution Plan"), approachContents.includes("# [A] APPROACH") || errors.push("APPROACH.md missing title marker"), businessContents.includes("# [B] BUSINESS CONTEXT") || errors.push("BUSINESS_CONTEXT.md missing title marker"), reportContents.includes("# [C] COMPLETION REPORT") || errors.push("COMPLETION_REPORT.md missing title marker");
+  let openQuestions = countOpenQuestions(questionsContents);
+  openQuestions > 0 && warnings.push(
+    `OPEN_QUESTIONS.md has ${openQuestions} open question(s) \u2014 resolve or confirm they are non-blocking`
+  );
+  let pendingAcs = uncheckedAcceptance(reportContents);
+  return pendingAcs.length > 0 && warnings.push(
+    `Acceptance Criteria not checked in COMPLETION_REPORT.md: ${pendingAcs.join(", ")}`
+  ), {
+    valid: errors.length === 0,
+    slug,
+    status,
+    errors,
+    warnings
+  };
+}, formatValidation = (result) => `${JSON.stringify(result, null, 2)}
+`, validate = async (targetDir, payload) => {
+  let parsed = JSON.parse(payload), slug = parsed.slug, expectStatus = parsed.expectStatus;
+  if (typeof slug != "string" || slug.length === 0)
+    throw new Error("validate input needs a non-empty `slug` string");
+  let result = await validateTask(
+    targetDir,
+    slug,
+    typeof expectStatus == "string" ? expectStatus : void 0
+  );
+  return formatValidation(result);
+};
+
+// src/hooks/validate/index.ts
+await runHook(import.meta.url, (args) => validate(cwd(), args[0] ?? "{}"));

@@ -1,0 +1,98 @@
+---
+name: approve-task
+description: Approve a draft task, move it to active/, lock the Execution Plan, implement immediately in the same turn using TDD, and end at the Review Gate asking the user to confirm completion. Triggered by "Approve task", by the user confirming the agent's approval question ("ok", "sim", "pode"), or by re-approval after Deviations.
+argument-hint: Optional task slug if multiple drafts exist
+user-invocable: true
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+Optional: task slug if multiple drafts exist. Otherwise use the draft the user was just reviewing.
+
+## Outline
+
+You are transitioning a task from **draft** to **active** and **executing immediately**. Approval is **not** a pause point.
+
+### What counts as approval
+
+- Explicit `"Approve task"` / `/deep-spec:approve-task`, **or**
+- An unambiguous yes (`ok`, `sim`, `pode`, `manda`, `aprovado`, `lgtm`, `go`) replying to **your** approval question from `/deep-spec:create-task` Step 6 or after `## Deviations`.
+
+A reply carrying feedback is **not** approval: update the draft, then ask the approval question again.
+
+### Step 1: Locate the task
+
+- Use the draft in context. If ambiguous, read `.deepspec/INDEX.md` → Drafts and ask once.
+- Load `APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`, `OPEN_QUESTIONS.md`.
+- No draft → **stop** and suggest `/deep-spec:create-task`.
+- Open questions marked as blocking an Execution Plan step → ask them first (`/deep-spec:answer-questions`); do not approve over them.
+
+### Step 2: Move to active (first approval only)
+
+- Move `drafts/[slug]/` → `active/[slug]/` (`git mv` when the repo uses git). Skip if already in `active/` (re-approval after `## Deviations`).
+- Announce in one line: _"Plano aprovado. Entrando em execução."_
+
+### Step 3: Lock the contract
+
+- `## Execution Plan` in `APPROACH.md` is now **immutable**.
+- `COMPLETION_REPORT.md` → ``**Status:** `[IN PROGRESS]` `` and `**Started:** YYYY-MM-DD` (keep the original date on re-approval).
+
+### Step 4: Update tracking (also refreshes INDEX.md)
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs '{"entries":[{"name":"<slug>","stage":"active","paths":["..."]}]}'
+```
+
+Use paths from `## Affected Files` in APPROACH.md.
+
+### Step 5: Execute immediately (same turn — mandatory)
+
+**Forbidden closing messages:**
+
+- _"Spec is active and ready for implementation"_
+- _"Plan approved — let me know when to start"_
+
+Post and maintain this checklist:
+
+```
+DeepSpec Progress [slug]:
+- [ ] Tests written from BUSINESS_CONTEXT acceptance criteria
+- [ ] APPROACH step 1: <short description>
+- [ ] ... (one box per Execution Plan step)
+- [ ] All tests pass locally
+- [ ] Lint/typecheck clean
+- [ ] COMPLETION_REPORT.md updated
+- [ ] Review Gate: user confirmed
+```
+
+**Rules:**
+
+- **TDD First:** write tests from acceptance criteria before implementation.
+- **Atomic Execution:** one Execution Plan step at a time.
+- **Continuous C:** update `COMPLETION_REPORT.md` → `## Execution Log` after each step.
+- **Deviation:** if a step cannot be done as written, append `## Deviations` in APPROACH.md, stop, and ask the approval question for the new plan.
+- **Blocked:** if a user decision is required, append it to `OPEN_QUESTIONS.md` (`**Status:** open`) and ask it — do not guess.
+
+Work until Step 6 or a blocker — do not stop after announcing approval.
+
+### Step 6: Enter the Review Gate (automatic)
+
+When every box above `Review Gate` is `[x]`:
+
+1. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs '{"slug":"<slug>"}'` and fix any documentation `errors`.
+2. `COMPLETION_REPORT.md` → ``**Status:** `[IN REVIEW]` ``; fill `## Acceptance Criteria Status` and `## Test Evidence`; append **Review submission** under `## Review Gate` (date, AC summary, `User decision: pending`).
+3. Refresh the index: `node ${CLAUDE_PLUGIN_ROOT}/scripts/index.mjs`.
+4. Present the **review package** (compact, in the user's language):
+   - AC checklist with the test that proves each one
+   - Done vs. Execution Plan, plus any Deviations
+   - Files touched (paths only)
+   - Hook `warnings` (open questions, unchecked ACs) — never hide them
+5. End with **exactly one** gate question, e.g.:
+
+   > _"Tudo pronto para revisão. Posso concluir e arquivar a tarefa? Responda **ok** para arquivar ou diga o que ajustar."_
+
+The user's reply is handled by `/deep-spec:complete-task` (yes) or `/deep-spec:revise-task` (feedback). **Never archive in the same turn you ask.**

@@ -22,7 +22,7 @@ const COMMAND_FILES: Record<CommandKey, string> = {
   'answer-questions': 'spec/commands/deepspec.answer-questions.md',
 };
 
-const TEMPLATE_FILES: Record<TemplateKey, string> = {
+export const TEMPLATE_FILES: Record<TemplateKey, string> = {
   approach: 'spec/templates/APPROACH.template.md',
   'business-context': 'spec/templates/BUSINESS_CONTEXT.template.md',
   'completion-report': 'spec/templates/COMPLETION_REPORT.template.md',

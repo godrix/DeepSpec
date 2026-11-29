@@ -190,7 +190,7 @@ export const renderIndex = (entries: IndexEntry[]): string => {
   const lines = [
     '# DeepSpec Index',
     '',
-    '> **Generated** by `.deepspec/hooks/index.mjs` — do not edit by hand.',
+    '> **Generated** by the DeepSpec `index` hook (run by `track`/`repair`) — do not edit by hand.',
     '> Agents: read this file first to find tasks; open a task folder only when it is relevant.',
     '',
     '## Project context',

@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+
+// src/plugin/scripts/session-start.ts
+import { access as access2 } from "node:fs/promises";
+import { join as join4 } from "node:path";
+import { cwd, env } from "node:process";
+
+// src/cli/run-hook.ts
+import process, { argv, stderr, stdout } from "node:process";
+import { pathToFileURL } from "node:url";
+var runHook = async (moduleUrl, handler) => {
+  if (moduleUrl === pathToFileURL(argv[1]).href)
+    try {
+      stdout.write(await handler(argv.slice(2)));
+    } catch (error) {
+      stderr.write(`${error instanceof Error ? error.message : String(error)}
+`), process.exitCode = 1;
+    }
+};
+
+// src/core/brand.ts
+import { access } from "node:fs/promises";
+import { join } from "node:path";
+var ROOT_DIR = ".deepspec", LEGACY_ROOT_DIR = ".spec.md";
+var resolveSpecRoot = async (workspacePath) => {
+  try {
+    return await access(join(workspacePath, ROOT_DIR)), ROOT_DIR;
+  } catch {
+    try {
+      return await access(join(workspacePath, LEGACY_ROOT_DIR)), LEGACY_ROOT_DIR;
+    } catch {
+      return ROOT_DIR;
+    }
+  }
+};
+var specsDir = (workspacePath, rootDir) => join(workspacePath, rootDir, "specs");
+
+// src/core/session-digest.ts
+var list = (entries) => {
+  let shown = entries.slice(0, 5).map((entry) => entry.slug).join(", "), more = entries.length > 5 ? ` (+${entries.length - 5})` : "";
+  return `${shown}${more}`;
+}, renderDigest = (entries) => {
+  let review = entries.filter(
+    (entry) => entry.stage === "active" && entry.status === "[IN REVIEW]"
+  ), active = entries.filter(
+    (entry) => entry.stage === "active" && entry.status !== "[IN REVIEW]"
+  ), drafts = entries.filter((entry) => entry.stage === "draft"), archived = entries.filter((entry) => entry.stage === "archive"), waiting = entries.filter(
+    (entry) => entry.stage !== "archive" && entry.openQuestions > 0
+  ), lines = [
+    `DeepSpec is set up in this project (.deepspec/). Pipeline: ${review.length} in review, ${active.length} active, ${drafts.length} drafts, ${archived.length} archived.`
+  ];
+  return review.length > 0 && lines.push(
+    `- In review, waiting for the user's OK to archive: ${list(review)}`
+  ), active.length > 0 && lines.push(`- Active: ${list(active)}`), drafts.length > 0 && lines.push(`- Drafts: ${list(drafts)}`), waiting.length > 0 && lines.push(
+    `- Open questions waiting for the user: ${waiting.slice(0, 5).map((entry) => `${entry.slug} (${entry.openQuestions})`).join(", ")}`
+  ), lines.push(
+    "Before planning or changing code here, read .deepspec/INDEX.md and follow the deep-spec skill."
+  ), `${lines.join(`
+`)}
+`;
+};
+
+// src/core/task-index.ts
+import { readdir, readFile as readFile2 } from "node:fs/promises";
+import { join as join3 } from "node:path";
+
+// src/core/memory-view.ts
+import { readFile } from "node:fs/promises";
+import { join as join2 } from "node:path";
+var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, readMemoryEntries = async (targetDir) => {
+  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join2(targetDir, rootDir, "memory.md"), contents;
+  try {
+    contents = await readFile(memoryPath, "utf8");
+  } catch {
+    return [];
+  }
+  let entries = [];
+  for (let line of contents.split(`
+`)) {
+    let match = line.trim().match(ENTRY_PATTERN);
+    if (!match) continue;
+    let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+    entries.push({
+      date: match[1],
+      slug: match[2],
+      summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
+      discarded: !!discardedMatch
+    });
+  }
+  return entries;
+};
+
+// src/core/status.ts
+var STATUS_PATTERN = /\*\*Status:\*\*\s*`(\[PENDING\]|\[IN PROGRESS\]|\[IN REVIEW\]|\[DONE\]|\[DISCARDED\])`/, parseStatus = (contents) => {
+  let match = contents.match(STATUS_PATTERN);
+  return match ? match[1] : "unknown";
+};
+
+// src/core/task-locate.ts
+var STAGE_FOLDERS = {
+  draft: "drafts",
+  active: "active",
+  archive: "archive"
+}, stageFolderName = (stage) => STAGE_FOLDERS[stage];
+
+// src/core/task-index.ts
+var SUMMARY_LIMIT = 140, DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/, TEMPLATE_SUMMARY = "One paragraph describing the technical solution", readOptional = async (path) => readFile2(path, "utf8").catch(() => ""), clip = (text) => {
+  let clean = text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
+  return clean.length > SUMMARY_LIMIT ? `${clean.slice(0, SUMMARY_LIMIT - 1).trimEnd()}\u2026` : clean;
+}, titleOf = (approach, slug) => {
+  let title = approach.match(/^#\s*\[A\]\s*APPROACH\s*[—-]\s*(.+)$/m)?.[1]?.trim();
+  return title && title !== "[name]" ? title : slug;
+}, summaryOf = (approach) => {
+  let section = approach.match(
+    /(?:^|\n)## Summary\n([\s\S]*?)(?=\n## |$)/
+  )?.[1];
+  if (!section) return "";
+  let paragraph = section.split(`
+`).map((line) => line.trim()).filter((line) => line.length > 0 && !line.startsWith(">")).find((line) => !line.startsWith("<!--"));
+  return !paragraph || paragraph.startsWith(TEMPLATE_SUMMARY) ? "" : clip(paragraph);
+}, dateField = (report, field) => {
+  let value = report.match(
+    new RegExp(`\\*\\*${field}:\\*\\*[ \\t]*(\\S*)`)
+  )?.[1];
+  return value && DATE_PATTERN.test(value) ? value : void 0;
+}, countOpenQuestions = (contents) => contents.replace(/<!--[\s\S]*?-->/g, "").match(/\*\*Status:\*\*\s*open\b/gi)?.length ?? 0, readStage = async (specsPath, stage) => {
+  let stagePath = join3(specsPath, stageFolderName(stage)), entries = await readdir(stagePath, { withFileTypes: !0 }).catch(
+    () => []
+  );
+  return Promise.all(
+    entries.filter((entry) => entry.isDirectory()).map(async (entry) => {
+      let folder = join3(stagePath, entry.name), [approach, report, questions] = await Promise.all([
+        readOptional(join3(folder, "APPROACH.md")),
+        readOptional(join3(folder, "COMPLETION_REPORT.md")),
+        readOptional(join3(folder, "OPEN_QUESTIONS.md"))
+      ]);
+      return {
+        slug: entry.name,
+        stage,
+        status: parseStatus(report),
+        title: titleOf(approach, entry.name),
+        summary: summaryOf(approach),
+        openQuestions: countOpenQuestions(questions),
+        started: dateField(report, "Started"),
+        completed: dateField(report, "Completed") ?? dateField(report, "Discarded")
+      };
+    })
+  );
+}, collectIndexEntries = async (targetDir) => {
+  let rootDir = await resolveSpecRoot(targetDir), specsPath = specsDir(targetDir, rootDir), [stages, memory] = await Promise.all([
+    Promise.all(
+      ["draft", "active", "archive"].map(
+        (stage) => readStage(specsPath, stage)
+      )
+    ),
+    readMemoryEntries(targetDir)
+  ]), outcomes = new Map(memory.map((entry) => [entry.slug, entry]));
+  return stages.flat().map((entry) => {
+    let outcome = outcomes.get(entry.slug);
+    return entry.stage !== "archive" || !outcome ? entry : {
+      ...entry,
+      summary: clip(outcome.summary) || entry.summary,
+      completed: entry.completed ?? outcome.date
+    };
+  }).toSorted((left, right) => left.slug.localeCompare(right.slug));
+};
+
+// src/plugin/scripts/session-start.ts
+await runHook(import.meta.url, async () => {
+  let projectDir = env.CLAUDE_PROJECT_DIR ?? cwd();
+  try {
+    await access2(join4(projectDir, ROOT_DIR));
+  } catch {
+    return "";
+  }
+  return renderDigest(await collectIndexEntries(projectDir));
+});

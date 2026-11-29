@@ -34,3 +34,25 @@ for hookEntry in "${hookEntries[@]}"; do
     --outfile="lib/hooks/${hookEntry##*:}.mjs" \
     --banner:js='#!/usr/bin/env node'
 done
+
+# Claude Code plugin: plugin-only scripts, then regenerate plugin/ from spec/
+for entry in src/plugin/scripts/*.ts; do
+  npx esbuild "$entry" \
+    --bundle \
+    --platform=node \
+    --format=esm \
+    --target=node22 \
+    --tree-shaking \
+    --minify-syntax \
+    --outfile="lib/plugin/scripts/$(basename "$entry" .ts).mjs" \
+    --banner:js='#!/usr/bin/env node'
+done
+
+npx esbuild src/plugin/build.ts \
+  --bundle \
+  --platform=node \
+  --format=esm \
+  --target=node22 \
+  --outfile=lib/plugin/build.mjs
+
+node lib/plugin/build.mjs

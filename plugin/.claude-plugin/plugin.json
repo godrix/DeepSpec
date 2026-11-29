@@ -1,0 +1,18 @@
+{
+  "name": "deep-spec",
+  "displayName": "DeepSpec",
+  "version": "5.2.0",
+  "description": "DeepSpec — Spec-Driven Development framework for AI agents. A 3-stage pipeline (drafts → active → archive) with A-B-C documentation flow.",
+  "author": {
+    "name": "godrix"
+  },
+  "homepage": "https://godrix.github.io/DeepSpec/",
+  "repository": "https://github.com/godrix/DeepSpec",
+  "license": "MIT",
+  "keywords": [
+    "spec-driven-development",
+    "tdd",
+    "planning",
+    "review-gate"
+  ]
+}

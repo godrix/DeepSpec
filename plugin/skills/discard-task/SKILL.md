@@ -1,0 +1,54 @@
+---
+name: discard-task
+description: Discard a draft task without implementation. Moves the task from drafts/ to archive/, indexes memory.md as [discarded], and sets COMPLETION_REPORT status to [DISCARDED].
+argument-hint: Optional discard reason
+user-invocable: true
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+Optional: discard reason in the same message.
+
+## Outline
+
+You are abandoning a **draft** without implementation.
+
+### Step 1: Locate the draft
+
+- Use the draft in context. If ambiguous, read `.deepspec/INDEX.md` → Drafts and ask once.
+- If the task is in `active/`, **refuse** — code may already exist. Offer instead: finish and complete it, or record a Deviation that shrinks scope.
+- If the user did not give a reason, ask for one in a few words only when it is not obvious from context — the reason is what future agents read in `memory.md`.
+
+### Step 2: Move to archive
+
+- Move `.deepspec/specs/drafts/[slug]/` → `.deepspec/specs/archive/[slug]/` (never through `active/`).
+
+### Step 3: Update COMPLETION_REPORT
+
+- Set `Status: [DISCARDED]`
+- Record discard date
+- Add **Discard reason** if the user provided one
+
+### Step 4: Index memory.md
+
+Append under **Archived Tasks** (reconcile — do not duplicate the same slug):
+
+```
+[YYYY-MM-DD] [slug]: [discarded] <reason or one-line summary>. Ref: specs/archive/[slug]
+```
+
+### Step 5: Update tracking (also refreshes INDEX.md)
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs '{"entries":[{"name":"<slug>","stage":"archive","paths":[]}]}'
+```
+
+### Step 6: Announce
+
+_"Draft discarded and archived. No implementation was started."_
+
+**Do not** write application code or mark acceptance criteria as done.

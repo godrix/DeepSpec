@@ -1,0 +1,88 @@
+---
+name: init
+description: Bootstrap DeepSpec in the current project. Creates `.deepspec/` scaffolding, copies templates and hooks, installs agent commands, and generates AGENTS.md from a context discovery scan of the repository.
+argument-hint: Leave empty to bootstrap DeepSpec in the current project
+user-invocable: true
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+This command is typically triggered by `"Initialize DeepSpec"` or when `.deepspec/` is missing.
+
+## Outline
+
+You are initializing **DeepSpec** (Spec-Driven Development) in the current project.
+
+### Step 1: Check if already initialized
+
+- If `.deepspec/manifest.json` exists, tell the user DeepSpec is already initialized. Suggest `/plugin marketplace update deepspec` only if they need the plugin's commands refreshed. Do **not** overwrite existing files.
+
+### Step 2: Scaffold (Claude Code plugin)
+
+Run the plugin scaffold — idempotent, never overwrites existing files:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.mjs
+```
+
+Do **not** run `npx deep-spec init` here: the plugin already provides the commands, and the CLI would install duplicate skills. The layout below is for reference.
+
+#### Reference layout
+
+The scaffold creates:
+
+```
+.deepspec/
+├── INDEX.md        # generated entry point: every task by stage (hooks/index.mjs)
+├── AGENTS.md
+├── memory.md
+├── manifest.json
+├── tracking.json
+├── templates/
+├── hooks/
+└── specs/
+    ├── drafts/
+    ├── active/
+    └── archive/
+```
+
+If `.deepspec/` is missing, create the structure above manually. Copy templates from `${CLAUDE_PLUGIN_ROOT}/templates/` (or `${CLAUDE_PLUGIN_ROOT}/templates/` if present):
+
+- `${CLAUDE_PLUGIN_ROOT}/templates/AGENTS.template.md` → `.deepspec/AGENTS.md` (placeholder until Step 3)
+- `${CLAUDE_PLUGIN_ROOT}/templates/memory.template.md` → `.deepspec/memory.md`
+
+Ensure `specs/drafts/`, `specs/active/`, and `specs/archive/` directories exist, then generate the index:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/index.mjs
+```
+
+### Step 3: Context Discovery → AGENTS.md
+
+Run the same structured discovery as `/deep-spec:map-codebase` (read-only):
+
+| Area              | What to extract                                         |
+| ----------------- | ------------------------------------------------------- |
+| Package manifests | Languages, frameworks, package manager                  |
+| Source layout     | `src/`, `lib/`, `packages/` — purpose per top-level dir |
+| Lint/format       | ESLint, Prettier, Ruff, etc.                            |
+| Tests             | Runner, conventions, coverage                           |
+| CI/CD             | `.github/workflows/` or equivalent                      |
+| Root docs         | `README.md`, root `AGENTS.md` if present                |
+
+**Rewrite** `.deepspec/AGENTS.md` with:
+
+- **Tech Stack**, **Coding Standards**, **Testing Setup**, **Agent Personas**
+- **Repository Map** (table: Path | Role for key modules)
+
+Replace all `[PLACEHOLDER]` tokens. Use `TBD` only when discovery fails.
+
+### Step 4: Present for review
+
+Show the generated `AGENTS.md` summary to the user. Ask them to review before creating any task.
+
+**Next step:** Run `/deep-spec:create-task` (or say `"Create task [name]"`) when ready to plan work.
