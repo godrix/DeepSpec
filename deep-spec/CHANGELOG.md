@@ -6,6 +6,15 @@ The active version lives in the `SKILL.md` frontmatter (`version` field).
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project follows [Semantic Versioning](https://semver.org/): **major** = breaking workflow/commands; **minor** = compatible features; **patch** = docs/clarifications only.
 
+## [Unreleased]
+
+### Added
+
+- **Claude Code plugin** in `plugin/`, generated from `spec/` by `npm run build`, plus a marketplace at `.claude-plugin/marketplace.json`. Install with `/plugin marketplace add godrix/DeepSpec` and `/plugin install deep-spec@deepspec`. Skills are namespaced (`/deep-spec:create-task`, …).
+- The plugin bundles hooks and templates and calls them through `${CLAUDE_PLUGIN_ROOT}`. Projects keep only `.deepspec/` data, created by the new `scaffold.mjs`.
+- A **SessionStart hook** injects a pipeline digest: tasks in review, active, drafts, and open questions.
+- CI fails when the committed `plugin/` is out of date with its sources.
+
 ## [5.2.0] — 2026-11-29
 
 ### Added

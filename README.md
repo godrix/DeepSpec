@@ -8,6 +8,17 @@ DeepSpec is a zero-ceremony, AI-native Spec-Driven Development (SDD) framework. 
 
 ## Quick start
 
+**Claude Code** — install as a plugin:
+
+```text
+/plugin marketplace add godrix/DeepSpec
+/plugin install deep-spec@deepspec
+```
+
+Then `/deep-spec:init` in your project. Commands are namespaced (`/deep-spec:create-task`, …).
+
+**Any other agent** — scaffold with the CLI:
+
 ```bash
 npx deep-spec init cursor-agent
 ```

@@ -100,6 +100,8 @@ When changing source under `src/`, `spec/`, or `test/`, read the `architecture` 
 | `deep-spec/`      | Orchestrator skill payload (retrocompat install) |
 | `test/`           | Poku e2e + integration tests                     |
 | `website/`        | Docusaurus documentation site                    |
+| `src/plugin/`     | Claude Code plugin generator + plugin-only hooks |
+| `plugin/`         | Generated Claude Code plugin (do not hand-edit)  |
 | `.deepspec/`      | Dogfooded instance in this repo                  |
 
 Reference implementation patterns: `ideas/blue-spec/` (read-only reference, not shipped).
