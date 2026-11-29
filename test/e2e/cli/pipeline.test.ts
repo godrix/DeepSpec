@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { describe, it, strict } from 'poku';
 import { run } from '../../../src/cli/run.js';
 import { createDraftTask } from '../../../src/core/create-task.js';
@@ -150,6 +150,16 @@ await describe('CLI pipeline commands', async () => {
     await initInto(workspace, { init: true, agent: 'cursor-agent' });
     await writeDraft(workspace, 'agent-run');
 
+    // Fake binary so the dry-run resolves without cursor-agent installed.
+    const binDir = join(workspace, 'fake-bin');
+    const originalPath = process.env.PATH;
+
+    await mkdir(binDir, { recursive: true });
+    await writeFile(join(binDir, 'cursor-agent'), '#!/bin/sh\nexit 0\n', {
+      mode: 0o755,
+    });
+    process.env.PATH = `${binDir}${delimiter}${originalPath ?? ''}`;
+
     let output = '';
     const original = process.stdout.write.bind(process.stdout);
 
@@ -182,6 +192,7 @@ await describe('CLI pipeline commands', async () => {
       );
     } finally {
       process.stdout.write = original;
+      process.env.PATH = originalPath;
     }
 
     strict.equal(output.includes('[dry-run]'), true);
