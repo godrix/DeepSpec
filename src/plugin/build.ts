@@ -1,5 +1,12 @@
 import type { BundledAsset } from '../types/core.js';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadAssets } from '../core/assets.js';
@@ -7,6 +14,9 @@ import { buildPluginFiles, PLUGIN_DIR } from './plugin-build.js';
 import type { PluginMeta } from './plugin-build.js';
 
 const PLUGIN_SCRIPTS_DIR = 'lib/plugin/scripts/';
+/** Square PNG the validator and plugin directory pick up from `.claude-plugin/icon.png` */
+const ICON_SOURCE = '.github/assets/deepspec-icon-question.png';
+export const ICON_TARGET = `${PLUGIN_DIR}/.claude-plugin/icon.png`;
 
 type PackageJson = {
   version: string;
@@ -69,7 +79,12 @@ export const writePlugin = async (packageRoot: URL): Promise<number> => {
     await writeFile(path, file.contents, 'utf8');
   }
 
-  return files.length;
+  await copyFile(
+    new URL(ICON_SOURCE, packageRoot),
+    new URL(ICON_TARGET, packageRoot)
+  );
+
+  return files.length + 1;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
