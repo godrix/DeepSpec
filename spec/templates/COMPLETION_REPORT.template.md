@@ -1,7 +1,7 @@
 # [C] COMPLETION REPORT — [name]
 
 > **The Evidence.** Updated continuously during Active execution.
-> Initialize as `[PENDING]`. Set `[IN REVIEW]` when entering Review Gate. Finalize on `"Complete task"`. Set `[DISCARDED]` on `"Discard task"` (draft only).
+> Initialize as `[PENDING]`. Set `[IN REVIEW]` when entering Review Gate. Set `[DONE]` when the user confirms the Review Gate question (or says `"Complete task"`). Set `[DISCARDED]` on `"Discard task"` (draft only).
 
 **Status:** `[PENDING]` | `[IN PROGRESS]` | `[IN REVIEW]` | `[DONE]` | `[DISCARDED]`
 **Started:** YYYY-MM-DD
@@ -39,7 +39,7 @@ Append an entry after each APPROACH step (active execution only).
 
 - **Submitted by:** agent (auto on checklist complete)
 - **AC summary:** AC-1 ✅, AC-2 ✅, …
-- **User decision:** pending | approved (`Complete task`) | changes requested (Round N)
+- **User decision:** pending | approved (YYYY-MM-DD, "<user reply>") | changes requested (Round N)
 
 ### Round N — YYYY-MM-DD
 

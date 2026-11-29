@@ -64,4 +64,4 @@ Wait for the user. Do **not** approve, implement, or create new tasks.
 
 ### Step 4: When plan feels complete
 
-Say so explicitly and suggest `"Approve task"` or `/deepspec.diagram-architecture` — **do not** ask another question that turn.
+Say so explicitly and end with the approval question from `/deepspec.create-task` Step 6 (_"Posso aprovar e começar a implementação?"_) — a plain yes runs `/deepspec.approve-task`. Mention `/deepspec.diagram-architecture` only for Large tasks. **Do not** ask another interview question that turn.

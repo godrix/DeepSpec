@@ -16,7 +16,7 @@ You are processing **Open Questions** that were blocking a task. The user answer
 
 ### Rules
 
-1. Prefer the task folder referenced in User Input / `@` attachments.
+1. Prefer the task folder referenced in User Input / `@` attachments; otherwise use `.deepspec/INDEX.md` (column **Open Q**) to find tasks with open questions.
 2. Treat panel-saved answers as authoritative: if `OPEN_QUESTIONS.md` already has `**Status:** answered` and a filled `**Answer:**`, do not overwrite with a weaker paraphrase.
 3. If the user answered only in chat and the file still says `open`, update `OPEN_QUESTIONS.md` yourself.
 4. **No application code** unless the task is already in `active/` and the answers unblock an in-flight Execution Plan step. Drafts stay planning-only.
@@ -53,6 +53,8 @@ For each question in User Input (or every newly `answered` entry in `OPEN_QUESTI
 - State what was unblocked.
 - Continue the highest-priority next step (plan refinement, diagram, interview, or implementation if already active and unblocked).
 - If more blocking questions remain open, list them briefly and stop — do not invent answers.
+- Draft with no blocking questions left → end with the approval question from `/deepspec.create-task` Step 6.
+- Refresh the index so the **Open Q** count is current: `node ./.deepspec/hooks/index.mjs`.
 
 ### Step 4: When still blocked
 

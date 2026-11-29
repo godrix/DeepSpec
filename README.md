@@ -16,8 +16,8 @@ Then in your agent:
 
 1. `"Initialize DeepSpec"` — generate `AGENTS.md` from your repo
 2. `"Create task [name]"` — draft A-B-C specs (no app code)
-3. `"Approve task"` — implement with TDD in the same turn
-4. Review at **Review Gate**, then `"Complete task"` to archive
+3. Reply **ok** to the approval question (or `"Approve task"`) — implement with TDD in the same turn
+4. Review at **Review Gate**, then reply **ok** to _"Posso arquivar?"_ (or `"Complete task"`) to archive
 
 ## Pipeline
 

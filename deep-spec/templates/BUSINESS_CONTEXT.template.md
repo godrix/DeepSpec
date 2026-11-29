@@ -40,10 +40,7 @@ Use Given/When/Then. Each AC becomes at least one test in the Active stage.
 
 ## Open Questions
 
-Track items that need user/PM clarification before or during execution.
-
-- [ ] Question 1
-- [ ] Question 2
+Blocking decisions live in `OPEN_QUESTIONS.md` (same folder) — not here — so the index and panel can track them.
 
 ## Success Metric
 

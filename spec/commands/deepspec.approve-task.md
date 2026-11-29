@@ -1,5 +1,5 @@
 ---
-description: Approve a draft task, move it to active/, lock the Execution Plan, and implement immediately in the same turn using TDD. Triggered by "Approve task" after draft review or re-approval after Deviations.
+description: Approve a draft task, move it to active/, lock the Execution Plan, implement immediately in the same turn using TDD, and end at the Review Gate asking the user to confirm completion. Triggered by "Approve task", by the user confirming the agent's approval question ("ok", "sim", "pode"), or by re-approval after Deviations.
 ---
 
 ## User Input
@@ -14,23 +14,31 @@ Optional: task slug if multiple drafts exist. Otherwise use the draft the user w
 
 You are transitioning a task from **draft** to **active** and **executing immediately**. Approval is **not** a pause point.
 
+### What counts as approval
+
+- Explicit `"Approve task"` / `/deepspec.approve-task`, **or**
+- An unambiguous yes (`ok`, `sim`, `pode`, `manda`, `aprovado`, `lgtm`, `go`) replying to **your** approval question from `/deepspec.create-task` Step 6 or after `## Deviations`.
+
+A reply carrying feedback is **not** approval: update the draft, then ask the approval question again.
+
 ### Step 1: Locate the task
 
-- Use the draft in context. If ambiguous among multiple `drafts/`, ask once.
-- Load `.deepspec/specs/drafts/[slug]/APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`.
-- If no draft exists, **stop** and tell the user to run `/deepspec.create-task` first.
+- Use the draft in context. If ambiguous, read `.deepspec/INDEX.md` → Drafts and ask once.
+- Load `APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`, `OPEN_QUESTIONS.md`.
+- No draft → **stop** and suggest `/deepspec.create-task`.
+- Open questions marked as blocking an Execution Plan step → ask them first (`/deepspec.answer-questions`); do not approve over them.
 
 ### Step 2: Move to active (first approval only)
 
-- Move `drafts/[slug]/` → `active/[slug]/`. Skip if already in `active/` (re-approval after `## Deviations`).
-- Announce briefly: _"Plan approved. Entering active execution."_ (one line only).
+- Move `drafts/[slug]/` → `active/[slug]/` (`git mv` when the repo uses git). Skip if already in `active/` (re-approval after `## Deviations`).
+- Announce in one line: _"Plano aprovado. Entrando em execução."_
 
 ### Step 3: Lock the contract
 
 - `## Execution Plan` in `APPROACH.md` is now **immutable**.
-- Set `COMPLETION_REPORT.md` → `Status: [IN PROGRESS]`.
+- `COMPLETION_REPORT.md` → ``**Status:** `[IN PROGRESS]` `` and `**Started:** YYYY-MM-DD` (keep the original date on re-approval).
 
-### Step 4: Update tracking
+### Step 4: Update tracking (also refreshes INDEX.md)
 
 ```bash
 node ./.deepspec/hooks/track.mjs '{"entries":[{"name":"<slug>","stage":"active","paths":["..."]}]}'
@@ -55,14 +63,33 @@ DeepSpec Progress [slug]:
 - [ ] All tests pass locally
 - [ ] Lint/typecheck clean
 - [ ] COMPLETION_REPORT.md updated
-- [ ] Review Gate: user approved or iteration complete
+- [ ] Review Gate: user confirmed
 ```
 
 **Rules:**
 
 - **TDD First:** write tests from acceptance criteria before implementation.
 - **Atomic Execution:** one Execution Plan step at a time.
-- **Continuous C:** update `COMPLETION_REPORT.md` after each step.
-- When all items above Review Gate are `[x]`, enter Review Gate automatically (see `/deepspec.revise-task` for gate rules).
+- **Continuous C:** update `COMPLETION_REPORT.md` → `## Execution Log` after each step.
+- **Deviation:** if a step cannot be done as written, append `## Deviations` in APPROACH.md, stop, and ask the approval question for the new plan.
+- **Blocked:** if a user decision is required, append it to `OPEN_QUESTIONS.md` (`**Status:** open`) and ask it — do not guess.
 
-Work until Review Gate or a blocking question — do not stop after announcing approval.
+Work until Step 6 or a blocker — do not stop after announcing approval.
+
+### Step 6: Enter the Review Gate (automatic)
+
+When every box above `Review Gate` is `[x]`:
+
+1. Run `node ./.deepspec/hooks/validate.mjs '{"slug":"<slug>"}'` and fix any documentation `errors`.
+2. `COMPLETION_REPORT.md` → ``**Status:** `[IN REVIEW]` ``; fill `## Acceptance Criteria Status` and `## Test Evidence`; append **Review submission** under `## Review Gate` (date, AC summary, `User decision: pending`).
+3. Refresh the index: `node ./.deepspec/hooks/index.mjs`.
+4. Present the **review package** (compact, in the user's language):
+   - AC checklist with the test that proves each one
+   - Done vs. Execution Plan, plus any Deviations
+   - Files touched (paths only)
+   - Hook `warnings` (open questions, unchecked ACs) — never hide them
+5. End with **exactly one** gate question, e.g.:
+
+   > _"Tudo pronto para revisão. Posso concluir e arquivar a tarefa? Responda **ok** para arquivar ou diga o que ajustar."_
+
+The user's reply is handled by `/deepspec.complete-task` (yes) or `/deepspec.revise-task` (feedback). **Never archive in the same turn you ask.**

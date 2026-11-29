@@ -16,8 +16,9 @@ You are abandoning a **draft** without implementation.
 
 ### Step 1: Locate the draft
 
-- Use the draft in context. If ambiguous, ask once.
-- If the task is in `active/`, **refuse** — use Review Gate or complete execution first.
+- Use the draft in context. If ambiguous, read `.deepspec/INDEX.md` → Drafts and ask once.
+- If the task is in `active/`, **refuse** — code may already exist. Offer instead: finish and complete it, or record a Deviation that shrinks scope.
+- If the user did not give a reason, ask for one in a few words only when it is not obvious from context — the reason is what future agents read in `memory.md`.
 
 ### Step 2: Move to archive
 
@@ -37,7 +38,7 @@ Append under **Archived Tasks** (reconcile — do not duplicate the same slug):
 [YYYY-MM-DD] [slug]: [discarded] <reason or one-line summary>. Ref: specs/archive/[slug]
 ```
 
-### Step 5: Update tracking
+### Step 5: Update tracking (also refreshes INDEX.md)
 
 ```bash
 node ./.deepspec/hooks/track.mjs '{"entries":[{"name":"<slug>","stage":"archive","paths":[]}]}'

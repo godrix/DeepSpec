@@ -2,10 +2,11 @@
 
 Archive a task after Review Gate approval.
 
-**Trigger:** `"Complete task"` or `/deepspec.complete-task`
+**Trigger:** replying **ok** / **sim** to the agent's Review Gate question (_"Posso concluir e arquivar?"_), `"Complete task"`, or `/deepspec.complete-task`
 
-**Requires:** `COMPLETION_REPORT.md` status `[IN REVIEW]`
+**Requires:** `COMPLETION_REPORT.md` status `[IN REVIEW]` and a review package you have seen. A reply with feedback opens a Review Round instead.
 
-- Sets status to `[DONE]`
+- Sets status to `[DONE]` and records your approval
 - Moves `active/` → `archive/`
-- Indexes entry in `memory.md`
+- Adds the outcome to `memory.md` and promotes reusable lessons
+- Refreshes `INDEX.md` and offers drafts for follow-ups

@@ -5,7 +5,7 @@
 
 ## Summary
 
-One paragraph describing the technical solution at a high level.
+One paragraph describing the technical solution at a high level. Start with a single scannable sentence — `INDEX.md` shows it.
 
 ## Affected Files
 
@@ -19,6 +19,7 @@ List every file that will be created or modified. Be precise.
 
 ## Dependencies & Constraints
 
+- Related tasks (from `INDEX.md`): …
 - External libs added/removed: …
 - API/contract changes: …
 - Migration required? …

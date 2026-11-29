@@ -8,26 +8,30 @@ Say `"Initialize DeepSpec"` or run `/deepspec.init`. The agent scans your repo a
 
 `"Create task [name]"` → `/deepspec.create-task`
 
-Creates `.deepspec/specs/drafts/[slug]/` with A-B-C files. **No application code** in this stage.
+Creates `.deepspec/specs/drafts/[slug]/` with A-B-C files. **No application code** in this stage. The agent ends by asking _"Posso aprovar e começar?"_
 
 ## 3. Approve + Execute
 
-`"Approve task"` → `/deepspec.approve-task`
+Reply **ok** (or say `"Approve task"`) → `/deepspec.approve-task`
 
 Moves to `active/` and **implements immediately** in the same turn with TDD.
 
 ## 4. Review Gate
 
-When execution completes, status becomes `[IN REVIEW]`. The agent presents a review package. You respond with:
+When execution completes, status becomes `[IN REVIEW]`. The agent presents a review package and asks one question: _"Posso concluir e arquivar?"_ You reply:
 
-- `"Complete task"` — archive
-- Feedback — triggers Review Rounds via `/deepspec.revise-task`
+- **ok** / **sim** / `"Complete task"` — archive
+- Feedback (even _"ok, mas…"_) — triggers a Review Round via `/deepspec.revise-task`, then the agent asks again
 
 ## 5. Archive
 
-`"Complete task"` → `/deepspec.complete-task`
+Your **ok** → `/deepspec.complete-task`
 
-Moves to `archive/` and indexes `memory.md`.
+Moves to `archive/`, records the outcome and reusable lessons in `memory.md`, and offers drafts for follow-ups.
+
+## INDEX.md
+
+`.deepspec/INDEX.md` is a generated catalog of every task — **In review**, **Active**, **Drafts**, **Archive** — with status, open-question count, date, and one-line summary. Agents read it first; you can open it to see what needs your answer. It is rewritten by the hooks, so never edit it by hand.
 
 ## Discard
 
@@ -37,7 +41,8 @@ Moves to `archive/` and indexes `memory.md`.
 
 Deterministic operations via `.deepspec/hooks/`:
 
+- `index.mjs` — regenerate `INDEX.md`
 - `list.mjs` — tasks by stage
-- `track.mjs` — register paths
-- `repair.mjs` — fix tracking after renames
-- `validate.mjs` — check A-B-C structure and status
+- `track.mjs` — register paths (and refresh `INDEX.md`)
+- `repair.mjs` — fix tracking after renames (and refresh `INDEX.md`)
+- `validate.mjs` — check A-B-C structure and status; warns on open questions and unchecked ACs

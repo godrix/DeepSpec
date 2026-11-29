@@ -89,7 +89,12 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
 
 **`COMPLETION_REPORT.md`**: initialized with `Status: [PENDING]`.
 
-4. Asks: _"A-B-C drafted in `auto-save-by-sound/`. Review the files and respond with `Approve task` to implement."_
+4. Runs `track.mjs` (the task now shows in `.deepspec/INDEX.md` → Drafts) and asks **one** approval question:
+   _"Plano pronto em `drafts/auto-save-by-sound`. Posso aprovar e começar a implementação? Responda **ok** ou diga o que ajustar."_
+
+**User:** `ok`
+
+**Agent:** treats the plain yes as approval and runs Example 3 in the same turn.
 
 ---
 
@@ -103,7 +108,7 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
 2. Updates `COMPLETION_REPORT.md`: `Status: [DISCARDED]`, discard date, optional reason.
 3. Appends to `.deepspec/memory.md`:
    ```markdown
-   [2026-05-28] auto-save-by-sound: [discarded] Product pivot — loud-peak auto-save deferred. Ref: specs/archive/auto-save-by-sound
+   [2026-05-28] [auto-save-by-sound]: [discarded] Product pivot — loud-peak auto-save deferred. Ref: specs/archive/auto-save-by-sound
    ```
 4. Confirms: _"Draft auto-save-by-sound discarded and archived. No implementation was started."_
 
@@ -113,7 +118,7 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
 
 ## Example 3 — Approval (Stage Transition + immediate execution)
 
-**User:** `Approve task` (often after reviewing the draft or applying feedback to A-B-C)
+**User:** `ok` replying to the approval question — or `Approve task` explicitly
 
 **Agent actions (single turn — do not stop after the announce):**
 
@@ -130,7 +135,7 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
    - [ ] All tests pass locally
    - [ ] Lint/typecheck clean
    - [ ] COMPLETION_REPORT.md updated
-   - [ ] Review Gate: user approved (`Complete task`) or iteration complete
+   - [ ] Review Gate: user confirmed
    ```
 5. **In the same message**, starts Step 1 by writing the test file first (TDD) and continues execution per §4 until Review Gate or a true blocker.
 
@@ -178,8 +183,8 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
      `endTimestamp`. Adding sub-step 2a.
    ```
 
-3. Ask user: _"APPROACH needs an update (see diff). Respond with `Approve task` to re-lock and resume execution."_
-4. On `"Approve task"`: re-lock the contract and **continue §4 in the same turn** (do not only acknowledge).
+3. Ask user: _"O APPROACH precisa mudar (ver diff). Posso aprovar o ajuste e continuar?"_
+4. On a yes (or `"Approve task"`): re-lock the contract and **continue execution in the same turn** (do not only acknowledge).
 5. **Do not** silently change scope.
 
 ---
@@ -199,13 +204,14 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
    - AC-2 ✅ — __tests__/RecordingScreen.test.ts
    - Deviations: none
    - Files: src/lib/AudioLevelMonitor.ts, src/screens/RecordingScreen.tsx, …
-   Responda com Complete task para arquivar, ou descreva ajustes.
+   - Warnings: none
+   Posso concluir e arquivar a tarefa? Responda ok para arquivar ou diga o que ajustar.
    ```
-4. **Does not** suggest or run `Complete task` on its own.
+4. **Stops there** — never archives in the same turn it asks.
 
-**User:** `Complete task`
+**User:** `ok`
 
-**Agent:** proceeds to Example 6 (archive).
+**Agent:** treats the plain yes as Review Gate approval and proceeds to Example 6 (archive) in this turn.
 
 ---
 
@@ -232,9 +238,11 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 
 2. Implements R1.1 (TDD).
 3. Logs in `COMPLETION_REPORT.md` → `### Round 1 — 2026-05-31` with outcome ✅.
-4. Re-opens Review Gate with updated package (_"Round 1 concluída"_).
+4. Re-opens Review Gate with a delta-only package and asks again: _"Ajustes da rodada 1 aplicados. Posso concluir e arquivar?"_
 
-**User:** `Complete task`
+**User:** `sim`
+
+> If the user had replied _"ok, mas também muda o nome do arquivo"_, that is **feedback**, not approval → Round 2.
 
 **Agent:** proceeds to Example 6 (archive).
 
@@ -242,43 +250,41 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 
 ## Example 6 — Completion
 
-**Prerequisite:** task is in `active/` with `Status: [IN REVIEW]` and user said `Complete task`.
+**Prerequisite:** task is in `active/` with `Status: [IN REVIEW]`, the agent asked the gate question, and the user confirmed (`ok`, `sim`, `Complete task`, …).
 
-**User:** `Complete task`
+**Agent actions (same turn as the confirmation):**
 
-**Agent actions:**
-
-1. Sets `COMPLETION_REPORT.md` → `Status: [DONE]`; Review Gate `User decision: approved`.
-2. Moves folder: `.deepspec/specs/active/auto-save-by-sound/` → `.deepspec/specs/archive/`.
-3. Finalizes test evidence and AC checklist in `COMPLETION_REPORT.md`.
+1. Runs `validate.mjs` (no errors; warnings were already shown in the package).
+2. Sets `COMPLETION_REPORT.md` → `Status: [DONE]`; Review Gate `User decision: approved (2026-05-11, "ok")`.
+3. Moves folder: `.deepspec/specs/active/auto-save-by-sound/` → `.deepspec/specs/archive/`.
 4. Appends to `.deepspec/memory.md`:
 
    ```markdown
-   [2026-05-11] auto-save-by-sound: Auto-save clip on loud audio peak. Ref: specs/archive/auto-save-by-sound
+   [2026-05-11] [auto-save-by-sound]: Clips auto-save on loud audio peaks (-12 dBFS, 15s window). Ref: specs/archive/auto-save-by-sound
 
    ## Lessons
 
-   - `Audio.recordingStatusListener` fires at ~10 Hz on Android; for peak detection
-     prefer a native module if sub-100ms latency is required.
+   - [auto-save-by-sound] `Audio.recordingStatusListener` fires at ~10 Hz on Android; for peak detection prefer a native module if sub-100ms latency is required.
    ```
 
-5. Confirms to user: _"Task auto-save-by-sound archived and indexed in memory.md."_
+5. Runs `track.mjs` → stage `archive` (INDEX.md moves the task to **Archive**).
+6. Confirms in ≤ 4 lines: archived, memory line, 1 lesson promoted, follow-ups — _"Quer que eu crie um draft para algum?"_
 
 ---
 
 ## Anti-Examples (what NOT to do)
 
 ❌ **Skipping Draft:** agent jumps to editing `src/` after `"Create task"`.
-✅ Correct: only A-B-C files are created until `"Approve task"`.
+✅ Correct: only A-B-C files are created until the user approves.
 
 ❌ **Approve without executing:** agent moves to `active/` and says the spec is “ready for implementation” but writes no tests/code in that turn.
-✅ Correct: same turn as `"Approve task"` — checklist + `[IN PROGRESS]` + start TDD (Example 3).
+✅ Correct: same turn as the approval — checklist + `[IN PROGRESS]` + start TDD (Example 3).
 
 ❌ **Silent pivot:** agent changes implementation strategy without updating APPROACH.
 ✅ Correct: pause, update APPROACH, ask for re-approval.
 
 ❌ **Reading `archive/` on a hunch:** wastes context.
-✅ Correct: only read `archive/` when a reference in `memory.md` points there.
+✅ Correct: find the task in `INDEX.md` / `memory.md` first; open only the folder that is relevant.
 
 ❌ **Heavy docs on small task:** 3-page APPROACH for a 1-file change.
 ✅ Correct: apply the Task Sizing table — Small tasks get bullet-list APPROACH.
@@ -290,10 +296,19 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 ✅ Correct: use `"Discard task"` for drafts you will not implement.
 
 ❌ **Skipping Review Gate:** agent runs `Complete task` right after the last APPROACH step.
-✅ Correct: set `[IN REVIEW]`, present review package, wait for user `Complete task` or feedback.
+✅ Correct: set `[IN REVIEW]`, present review package, ask the gate question, wait for the user's reply.
 
-❌ **Complete task while `[IN PROGRESS]`:** user tries to archive before execution finishes.
-✅ Correct: refuse — _"Implementação ainda em andamento. Complete o checklist primeiro."_
+❌ **Demanding a magic phrase:** agent tells the user to type exactly `Complete task`.
+✅ Correct: ask _"Posso arquivar?"_ — a plain `ok` is enough.
+
+❌ **Treating "ok, mas…" as approval:** agent archives while the user asked for a change.
+✅ Correct: any feedback in the reply opens a Review Round.
+
+❌ **Complete task while `[IN PROGRESS]` with work left:** user asks to archive before execution finishes.
+✅ Correct: say what is left and keep executing; if the checklist is actually done, enter the Review Gate and ask the gate question.
+
+❌ **Hand-editing `INDEX.md`:** edits are lost on the next hook run.
+✅ Correct: update the task artifacts; hooks regenerate the index.
 
 ❌ **Editing Execution Plan at Review Gate:** agent rewrites original steps for post-impl feedback.
 ✅ Correct: append delta steps under `## Review Rounds` only.

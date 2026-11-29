@@ -41,7 +41,7 @@ DeepSpec is for **any team or individual using AI agents for software developmen
 - A plan before application code changes
 - TDD anchored to acceptance criteria
 - A human Review Gate before archive
-- An index of past work in `memory.md`
+- A generated `INDEX.md` catalog of every task, plus outcomes and lessons in `memory.md`
 
 The intelligence lives in the **spec**, not in the user memorizing commands.
 
@@ -64,7 +64,7 @@ The intelligence lives in the **spec**, not in the user memorizing commands.
 | Draft     | `/deepspec.create-task`          | A-B-C planning — **no app code**           |
 | Approve   | `/deepspec.approve-task`         | Move to `active/` + implement same turn    |
 | Review    | `/deepspec.revise-task`          | Review Gate + Review Rounds                |
-| Complete  | `/deepspec.complete-task`        | Archive after user approval                |
+| Complete  | `/deepspec.complete-task`        | Archive after the user OKs the Review Gate |
 | Discard   | `/deepspec.discard-task`         | Abandon draft without code                 |
 | List      | `/deepspec.list`                 | Read-only pipeline status                  |
 | Repair    | `/deepspec.repair`               | Realign `tracking.json` after renames      |
@@ -73,7 +73,7 @@ The intelligence lives in the **spec**, not in the user memorizing commands.
 | Interview | `/deepspec.interview`            | One-question approach refinement           |
 | Answer    | `/deepspec.answer-questions`     | Incorporate open-question answers          |
 
-Maintenance hooks (`list`, `track`, `repair`, `validate`) are deterministic TypeScript compiled to `.deepspec/hooks/*.mjs`.
+Maintenance hooks (`index`, `list`, `track`, `repair`, `validate`) are deterministic TypeScript compiled to `.deepspec/hooks/*.mjs`.
 
 ---
 

@@ -41,7 +41,7 @@ If tracking and artifacts disagree on stage, trust the filesystem folder.
 node ./.deepspec/hooks/repair.mjs '{"entries":[{"name":"<slug>","stage":"active","paths":["src/..."]}]}'
 ```
 
-Pass all observed entries in one payload.
+Pass all observed entries in one payload. The hook also regenerates `.deepspec/INDEX.md` from the folders.
 
 ### Step 3: Resolve unresolved items
 

@@ -1,5 +1,5 @@
 ---
-description: Handle Review Gate feedback and post-implementation revisions. Append Review Rounds to APPROACH.md, execute delta steps with TDD, and return to Review Gate. Triggered by "Revise task", "Refinar tarefa", or feedback at [IN REVIEW].
+description: Handle Review Gate feedback after implementation. Append a Review Round to APPROACH.md, execute delta steps with TDD, and return to the Review Gate asking the user to confirm completion again. Triggered by "Revise task", "Refinar tarefa", or any feedback replying to the Review Gate question at [IN REVIEW].
 ---
 
 ## User Input
@@ -14,33 +14,44 @@ Free-form feedback describing what needs to change.
 
 You are handling **post-implementation revisions** at the Review Gate. The `## Execution Plan` stays immutable; only `## Review Rounds` holds deltas.
 
-### Review Gate entry (when execution checklist is complete)
+### When this runs
 
-If entering Review Gate for the first time (not a revision round):
+- Task is in `active/` with ``**Status:** `[IN REVIEW]` ``, and
+- the user replied to the gate question with feedback — even mixed with a yes (_"ok, só ajusta o texto do botão"_).
 
-1. Set `COMPLETION_REPORT.md` → `Status: [IN REVIEW]`
-2. Append **Review submission** under `## Review Gate` (date, AC summary, `User decision: pending`)
-3. Announce: _"Execução concluída. Entrando no Review Gate — aguardando sua revisão."_
-4. Present review package:
-   - AC checklist from `BUSINESS_CONTEXT.md` with test evidence
-   - Done vs. original Execution Plan
-   - Deviations (if any)
-   - Files touched (paths only)
-5. Ask: _"Responda com `Complete task` para arquivar, ou descreva o que precisa mudar."_
+If the task is still `[IN PROGRESS]`, this is not a review: finish execution (`/deepspec.approve-task` Step 5) or record a `## Deviation`.
 
-**Do not** archive on your own.
+### Step 1: Record the round
 
-### When the user requests changes
+Append to `APPROACH.md` under **`## Review Rounds`**:
 
-1. Append to `APPROACH.md` under **`## Review Rounds`** (create on first round)
-2. Document: feedback summary, date, atomic **delta steps** (`R1.1`, `R1.2`, …)
-3. Execute delta steps (TDD when applicable)
-4. Log each in `COMPLETION_REPORT.md` under `## Review Gate` → `### Round N`
-5. Return to Review Gate automatically with updated review package
-6. Repeat until the user says `"Complete task"`
+```markdown
+### Round N — YYYY-MM-DD
+
+**Feedback:** <one-line summary of the user's request>
+**Delta steps:**
+
+1. **Step RN.1 — <verb + object>**
+   - Files: `…`
+   - Done when: …
+```
+
+If the feedback contradicts an acceptance criterion or Out of Scope, say so and ask before executing — that is a scope change, not a review round.
+
+### Step 2: Execute the delta
+
+- Execute delta steps one at a time (TDD when behavior changes).
+- Log under `COMPLETION_REPORT.md` → `## Review Gate` → `### Round N` (feedback, steps executed, outcome).
+- Update `## Acceptance Criteria Status` / `## Test Evidence` if they changed.
+
+### Step 3: Return to the Review Gate (same turn)
+
+Re-run `/deepspec.approve-task` Step 6 with a **delta-only** package (what changed in this round + current AC status + warnings), and end with the gate question again:
+
+> _"Ajustes da rodada N aplicados. Posso concluir e arquivar? Responda **ok** ou diga o que mais ajustar."_
 
 ### Rules
 
-- Do **not** start Review Gate until execution checklist is fully complete.
 - `## Execution Plan` stays immutable; only `## Review Rounds` holds post-impl deltas.
-- Mid-flight plan changes (before Review Gate) belong in `## Deviations` and require re-approval via `/deepspec.approve-task`.
+- Mid-flight plan changes (before Review Gate) belong in `## Deviations` and require re-approval.
+- Never archive on your own — archiving happens only after the user confirms (`/deepspec.complete-task`).

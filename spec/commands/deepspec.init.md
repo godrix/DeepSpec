@@ -24,6 +24,7 @@ If the user ran `npx deep-spec init <agent>`, the CLI already created:
 
 ```
 .deepspec/
+├── INDEX.md        # generated entry point: every task by stage (hooks/index.mjs)
 ├── AGENTS.md
 ├── memory.md
 ├── manifest.json
@@ -41,7 +42,11 @@ If `.deepspec/` is missing, create the structure above manually. Copy templates 
 - `templates/AGENTS.template.md` → `.deepspec/AGENTS.md` (placeholder until Step 3)
 - `templates/memory.template.md` → `.deepspec/memory.md`
 
-Ensure `specs/drafts/`, `specs/active/`, and `specs/archive/` directories exist.
+Ensure `specs/drafts/`, `specs/active/`, and `specs/archive/` directories exist, then generate the index:
+
+```bash
+node ./.deepspec/hooks/index.mjs
+```
 
 ### Step 3: Context Discovery → AGENTS.md
 
