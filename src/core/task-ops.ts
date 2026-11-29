@@ -2,6 +2,7 @@ import { access, readFile, rename, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { track } from '../hooks/track/track.js';
 import { locateTask } from './task-locate.js';
+import { loadTrackingMap } from './tracking.js';
 
 export type TaskOpResult = {
   ok: boolean;
@@ -175,12 +176,23 @@ export const approveDraftTask = async (
       ? report.replace(STATUS_REPLACE, '**Status:** `[IN PROGRESS]`')
       : `${report.trimEnd()}\n\n**Status:** \`[IN PROGRESS]\`\n`;
 
+    // Keep the paths registered at draft time; sending [] would erase them.
+    const tracked = (await loadTrackingMap(targetDir)).entries.find(
+      (entry) => entry.name === located.slug
+    );
+
     await writeFile(reportPath, nextReport, 'utf8');
     await rename(located.folderPath, targetPath);
     await track(
       targetDir,
       JSON.stringify({
-        entries: [{ name: located.slug, stage: 'active', paths: [] }],
+        entries: [
+          {
+            name: located.slug,
+            stage: 'active',
+            paths: tracked?.paths ?? [],
+          },
+        ],
       })
     );
 
