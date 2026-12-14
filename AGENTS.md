@@ -1,6 +1,6 @@
 # DeepSpec: Spec-Driven Development (SDD)
 
-> This file orients any AI agent (and human) working in this repository. Read it fully before making changes. It describes **what DeepSpec is**, **who it is for**, **how it is built**, and **how to work in this codebase**. For file/folder layout and code conventions, invoke the internal `architecture` skill.
+> This file orients any AI agent (and human) working in this repository. Read it fully before making changes. It describes **what DeepSpec is**, **who it is for**, **how it is built**, and **how to work in this codebase**. For file/folder layout see §6; for code conventions follow the existing source and tests.
 
 ---
 
@@ -73,7 +73,7 @@ The intelligence lives in the **spec**, not in the user memorizing commands.
 | Interview | `/deepspec.interview`            | One-question approach refinement           |
 | Answer    | `/deepspec.answer-questions`     | Incorporate open-question answers          |
 
-Maintenance hooks (`index`, `list`, `track`, `repair`, `validate`) are deterministic TypeScript compiled to `.deepspec/hooks/*.mjs`.
+Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are deterministic TypeScript in `src/hooks/<name>/`, compiled to `lib/hooks/*.mjs` and copied to `.deepspec/hooks/` by `init`.
 
 ---
 
@@ -85,7 +85,9 @@ Maintenance hooks (`index`, `list`, `track`, `repair`, `validate`) are determini
 - **Idempotent init:** `writeFileIfAbsent` — re-init never overwrites user artifacts.
 - **Test what is deterministic:** hooks and scaffold have integration tests; LLM behavior stays in markdown.
 
-When changing source under `src/`, `spec/`, or `test/`, read the `architecture` skill first.
+- **Generated files:** never hand-edit `lib/`, `plugin/`, or a project's `INDEX.md`. Run `npm run build` (it regenerates `plugin/`; CI fails when it is stale).
+- **Mirrors:** `deep-spec/templates/` must match `spec/templates/` (a test enforces it).
+- **Checks:** `npm test` (builds first), `npm run typecheck`, `npm run lint`.
 
 ---
 
@@ -102,6 +104,6 @@ When changing source under `src/`, `spec/`, or `test/`, read the `architecture` 
 | `website/`        | Docusaurus documentation site                    |
 | `src/plugin/`     | Claude Code plugin generator + plugin-only hooks |
 | `plugin/`         | Generated Claude Code plugin (do not hand-edit)  |
-| `.deepspec/`      | Dogfooded instance in this repo                  |
+| `scripts/`        | Build and typecheck scripts                      |
 
-Reference implementation patterns: `ideas/blue-spec/` (read-only reference, not shipped).
+`.deepspec/` is git-ignored here: a local DeepSpec instance may exist on a developer machine, but it is not part of the repository.
