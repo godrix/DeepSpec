@@ -1,0 +1,28 @@
+{
+  "name": "deep-spec",
+  "version": "5.2.0",
+  "agent": "claude",
+  "createdAt": "2026-12-14T23:13:48.844Z",
+  "files": [
+    ".deepspec/AGENTS.md",
+    ".deepspec/memory.md",
+    ".deepspec/INDEX.md",
+    ".deepspec/specs/drafts/.gitkeep",
+    ".deepspec/specs/active/.gitkeep",
+    ".deepspec/specs/archive/.gitkeep",
+    ".deepspec/templates/APPROACH.template.md",
+    ".deepspec/templates/BUSINESS_CONTEXT.template.md",
+    ".deepspec/templates/COMPLETION_REPORT.template.md",
+    ".deepspec/templates/AGENTS.template.md",
+    ".deepspec/templates/memory.template.md",
+    ".deepspec/templates/OPEN_QUESTIONS.template.md",
+    ".deepspec/templates/ARCHITECTURE.template.md",
+    ".deepspec/hooks/index.mjs",
+    ".deepspec/hooks/list.mjs",
+    ".deepspec/hooks/memory.mjs",
+    ".deepspec/hooks/repair.mjs",
+    ".deepspec/hooks/track.mjs",
+    ".deepspec/hooks/validate.mjs",
+    ".deepspec/tracking.json"
+  ]
+}

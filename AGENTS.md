@@ -105,5 +105,6 @@ Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are
 | `src/plugin/`     | Claude Code plugin generator + plugin-only hooks |
 | `plugin/`         | Generated Claude Code plugin (do not hand-edit)  |
 | `scripts/`        | Build and typecheck scripts                      |
+| `.deepspec/`      | DeepSpec instance used to develop this repo      |
 
-`.deepspec/` is git-ignored here: a local DeepSpec instance may exist on a developer machine, but it is not part of the repository.
+This repo develops DeepSpec with DeepSpec (dogfooding): plan changes with `/deepspec.create-task`, and commit `.deepspec/` (tasks, `memory.md`, `INDEX.md`) with the code. After changing `src/hooks/`, run `npm run build` and copy `lib/hooks/*.mjs` to `.deepspec/hooks/`.
