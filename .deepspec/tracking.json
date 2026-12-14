@@ -1,4 +1,43 @@
 {
   "name": "deep-spec",
-  "entries": []
+  "entries": [
+    {
+      "name": "on-demand-memory",
+      "stage": "active",
+      "paths": [
+        "src/core/memory-view.ts",
+        "src/core/memory-write.ts",
+        "src/core/memory-recall.ts",
+        "src/hooks/memory",
+        "src/hooks/recall",
+        "src/core/task-index.ts",
+        "deep-spec/SKILL.md",
+        "spec/commands",
+        "spec/templates/memory.template.md"
+      ]
+    },
+    {
+      "name": "ste-chat-responses",
+      "stage": "archive",
+      "paths": []
+    },
+    {
+      "name": "worktree-parallel-tasks",
+      "stage": "draft",
+      "paths": [
+        "src/core/brand.ts",
+        "src/core/worktree.ts",
+        "src/core/tracking.ts",
+        "src/types/core.ts",
+        "src/hooks/track",
+        "src/hooks/list",
+        "src/hooks/validate",
+        "src/core/task-index.ts",
+        "spec/commands",
+        "deep-spec/SKILL.md",
+        "test/integration",
+        "website/docs/workflow.md"
+      ]
+    }
+  ]
 }

@@ -107,4 +107,6 @@ Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are
 | `scripts/`        | Build and typecheck scripts                      |
 | `.deepspec/`      | DeepSpec instance used to develop this repo      |
 
-This repo develops DeepSpec with DeepSpec (dogfooding): plan changes with `/deepspec.create-task`, and commit `.deepspec/` (tasks, `memory.md`, `INDEX.md`) with the code. After changing `src/hooks/`, run `npm run build` and copy `lib/hooks/*.mjs` to `.deepspec/hooks/`.
+This repo develops DeepSpec with DeepSpec (dogfooding): plan changes with `/deepspec.create-task`, and commit `.deepspec/` (tasks, `memory.md`, `INDEX.md`) with the code. `npm run build` keeps it current: it copies `lib/hooks/*.mjs` and `spec/templates/` into `.deepspec/` and syncs the manifest version (CI fails when they drift).
+
+To run the `/deep-spec:*` commands from **this repo's source** instead of the published plugin, start Claude Code with `npm run claude` (build + `claude --plugin-dir ./plugin`). `.claude/settings.json` disables the marketplace copy (`deep-spec@deepspec`) in this project, so a plain `claude` session here has no DeepSpec commands — a reminder to use `npm run claude`.

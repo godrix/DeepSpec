@@ -32,7 +32,7 @@ You are abandoning a **draft** without implementation.
 
 ### Step 4: Index memory.md
 
-Let the hook write the line (it reconciles — the same slug is never duplicated):
+Let the hook write the line before Step 5 (it reconciles — the same slug is never duplicated — and scopes the entry with the task's tracked paths):
 
 ```bash
 node ./.deepspec/hooks/memory.mjs '{"slug":"<slug>","outcome":"<reason or one-line summary>","discarded":true}'

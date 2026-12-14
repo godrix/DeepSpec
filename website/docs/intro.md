@@ -23,6 +23,6 @@ drafts/ → (Approve) → active/ → Review Gate → (Complete) → archive/
 - Single source of truth before code changes
 - Acceptance criteria drive TDD
 - Review Gate ensures human approval
-- `memory.md` indexes past work without bloating context
+- `memory.md` indexes past work; agents query it on demand with `recall` instead of loading it
 
 See [Workflow](./workflow) and [Install](./install) to get started.

@@ -20,3 +20,5 @@ jobs:
       - run: npm test
       - name: Generated Claude Code plugin is committed and up to date
         run: git diff --exit-code -- plugin .claude-plugin
+      - name: Dogfooded .deepspec/ runs the current hooks and templates
+        run: git diff --exit-code -- .deepspec/hooks .deepspec/templates .deepspec/manifest.json && test -z "$(git ls-files --others --exclude-standard .deepspec)"

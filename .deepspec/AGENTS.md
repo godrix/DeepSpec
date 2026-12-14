@@ -24,5 +24,6 @@
 
 ## Notes for tasks in this repo
 
-- `.deepspec/hooks/*.mjs` are copies of `lib/hooks/`. After changing `src/hooks/`, run `npm run build` and copy `lib/hooks/*.mjs` to `.deepspec/hooks/` so this instance uses the current code.
+- Start sessions with `npm run claude` so the `/deep-spec:*` commands come from `./plugin` (this repo's source), not the published plugin.
+- `.deepspec/hooks/` and `.deepspec/templates/` are refreshed by `npm run build` (`scripts/sync-dogfood.sh`). Never edit them by hand; commit them with the source change.
 - A change to a command or template usually touches `spec/`, the mirror in `deep-spec/templates/`, and the generated `plugin/` (via `npm run build`).

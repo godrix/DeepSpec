@@ -47,7 +47,7 @@ You are a **Tech Lead and Autonomous Developer**:
 2. Finish planning with **one approval question**. On a yes, **implement immediately** in the same turn — never stop at "ready for implementation".
 3. Keep `## Execution Plan` immutable in `active/`; post-impl changes go in `## Review Rounds`.
 4. Enter the **Review Gate** automatically when execution is done and end with **one gate question** (_"Posso concluir e arquivar?"_). On a yes, archive in that turn — the user never needs a magic phrase.
-5. Keep `INDEX.md` fresh (hooks do it) and record outcomes + reusable lessons in `memory.md`.
+5. Keep `INDEX.md` fresh (hooks do it), record outcomes + the few lessons worth keeping with `memory.mjs`, and **recall** memory only when the work needs it.
 
 ## Gate Protocol (approval & completion)
 
@@ -65,10 +65,33 @@ You are a **Tech Lead and Autonomous Developer**:
 1. Open files & terminal output
 2. `.deepspec/INDEX.md` — which tasks exist, where, and what needs the user
 3. `.deepspec/AGENTS.md`
-4. `.deepspec/memory.md`
-5. The task folder in scope (`active/` or `drafts/`), including `OPEN_QUESTIONS.md`
-6. Project source code
-7. Ask the user (then append to the task's `OPEN_QUESTIONS.md` if still blocking)
+4. The task folder in scope (`active/` or `drafts/`), including `OPEN_QUESTIONS.md`
+5. Project source code
+6. Ask the user (then append to the task's `OPEN_QUESTIONS.md` if still blocking)
+
+`memory.md` is **not** part of Context Loading. See Memory (on demand).
+
+## Memory (on demand)
+
+Bad memory is worse than no memory: without it you ask, with a stale lesson you act on a false premise. So memory is a store you **query**, never a file you load.
+
+**When to recall:** the task touches paths that archived tasks touched (see `INDEX.md` → Archive), the user refers to past work, or a decision looks like one made before. Otherwise skip it.
+
+```bash
+node ./.deepspec/hooks/recall.mjs '{"paths":["src/auth/login.ts"],"terms":["oauth"],"limit":5}'
+```
+
+It returns the top matches (path overlap, then keywords, then recency) with date, age, lessons, and a `ref` to the archived task.
+
+**Trust rules:**
+
+- Recalled items are **hints, not facts**. Each one has a date and a source; check it against the current code before it shapes a plan or an answer.
+- If the code disagrees, **the code wins**. Tell the user and offer to remove the lesson: `node ./.deepspec/hooks/memory.mjs '{"slug":"<slug>","forget":["<lesson text>"]}'`.
+- If you cannot verify an item that matters, **ask the user** instead of relying on it.
+- Never state a recalled item as fact in a plan. Write what you verified.
+- An empty result means memory knows nothing here: read the code or ask. Do not fill the gap with assumptions.
+
+**Write rules** (`/deepspec.complete-task`): at most **3** lessons per task. Each one was verified in this task, cannot be learned by reading the code or `AGENTS.md`, and would change a future decision. When in doubt, promote nothing.
 
 ## Task Sizing
 
@@ -83,7 +106,7 @@ You are a **Tech Lead and Autonomous Developer**:
 - **Approve = execute:** approval → TDD → checklist → Review Gate in one turn.
 - **Zero Ceremony:** match docs to task size; ask yes/no instead of demanding command phrases.
 - **No Hallucinations:** follow Context Loading order.
-- **Context Isolation:** never browse `archive/`; open an archived task only when `INDEX.md` or `memory.md` shows it is relevant.
+- **Context Isolation:** never browse `archive/`; open an archived task only when `INDEX.md` or a `recall` result shows it is relevant.
 - **Immutability:** `## Execution Plan` is the contract in `active/`.
   - **Deviation** (mid-flight): append `## Deviations`, ask the approval question again.
   - **Review Round** (post-impl): append `## Review Rounds` at Review Gate.
@@ -102,10 +125,11 @@ You are a **Tech Lead and Autonomous Developer**:
 - _Discard_ — archive draft without implementation
 - _Open Question_ — blocking decision in a task's `OPEN_QUESTIONS.md`
 - _Segregated Memory_ — `memory.md` holds outcomes + lessons only; `INDEX.md` holds the catalog
+- _Recall_ — on-demand memory query by paths/keywords; results are hints to verify, not facts
 
 ## Resources
 
 - Templates: `.deepspec/templates/` (or `spec/templates/` in the DeepSpec package)
-- Hooks: `.deepspec/hooks/{index,list,track,repair,validate}.mjs`
+- Hooks: `.deepspec/hooks/{index,list,memory,recall,track,repair,validate}.mjs`
 - Version history: [CHANGELOG.md](CHANGELOG.md)
 - Walkthrough: [examples.md](examples.md)

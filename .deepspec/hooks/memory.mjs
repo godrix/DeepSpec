@@ -17,13 +17,13 @@ var runHook = async (moduleUrl, handler) => {
 };
 
 // src/core/memory-write.ts
-import { readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
-import { join as join3 } from "node:path";
+import { readFile as readFile3, writeFile as writeFile2 } from "node:fs/promises";
+import { join as join4 } from "node:path";
 
 // src/core/brand.ts
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-var ROOT_DIR = ".deepspec", LEGACY_ROOT_DIR = ".spec.md";
+var ROOT_DIR = ".deepspec", LEGACY_ROOT_DIR = ".spec.md", PACKAGE_NAME = "deep-spec";
 var resolveSpecRoot = async (workspacePath) => {
   try {
     return await access(join(workspacePath, ROOT_DIR)), ROOT_DIR;
@@ -49,25 +49,71 @@ var writeFileOverwrite = async (filePath, contents) => {
 // src/core/memory-view.ts
 import { readFile } from "node:fs/promises";
 import { join as join2 } from "node:path";
-var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, parseMemoryLine = (line) => {
-  let match = line.trim().match(ENTRY_PATTERN);
+var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, PATHS_PATTERN = /\sRef:\s*\S+\s+·\s+Paths:\s*(.*)$/, LESSON_PATTERN = /^- \[([^\]]+)\]\s+(.+)$/, splitPaths = (raw) => raw.split(",").map((path) => path.trim()).filter((path) => path.length > 0), parseMemoryLine = (line) => {
+  let trimmed = line.trim(), match = trimmed.match(ENTRY_PATTERN);
   if (!match) return;
-  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i), pathsRaw = trimmed.match(PATHS_PATTERN)?.[1];
   return {
     date: match[1],
     slug: match[2],
     summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
-    discarded: !!discardedMatch
+    discarded: !!discardedMatch,
+    paths: pathsRaw ? splitPaths(pathsRaw) : []
   };
-}, readMemoryEntries = async (targetDir) => {
-  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join2(targetDir, rootDir, "memory.md"), contents;
-  try {
-    contents = await readFile(memoryPath, "utf8");
-  } catch {
-    return [];
+}, parseLessonLine = (line) => {
+  let match = line.match(LESSON_PATTERN);
+  return match ? { slug: match[1], text: match[2].trim() } : void 0;
+}, parseMemory = (contents) => {
+  let lines = contents.split(`
+`), lessons = /* @__PURE__ */ new Map();
+  for (let line of lines) {
+    let lesson = parseLessonLine(line);
+    lesson && lessons.set(lesson.slug, [
+      ...lessons.get(lesson.slug) ?? [],
+      lesson.text
+    ]);
   }
-  return contents.split(`
-`).map(parseMemoryLine).filter((entry) => entry !== void 0);
+  return lines.map(parseMemoryLine).filter((entry) => entry !== void 0).map((entry) => ({ ...entry, lessons: lessons.get(entry.slug) ?? [] }));
+}, readMemoryContents = async (targetDir) => {
+  let rootDir = await resolveSpecRoot(targetDir);
+  return readFile(join2(targetDir, rootDir, "memory.md"), "utf8").catch(
+    () => ""
+  );
+}, readMemoryEntries = async (targetDir) => parseMemory(await readMemoryContents(targetDir));
+
+// src/core/tracking.ts
+import { readFile as readFile2 } from "node:fs/promises";
+import { join as join3 } from "node:path";
+var STAGES = ["draft", "active", "archive"], isTaskStage = (value) => STAGES.includes(value), emptyTrackingMap = () => ({
+  name: PACKAGE_NAME,
+  entries: []
+});
+var normalizeEntry = (value) => {
+  if (typeof value != "object" || value === null) return;
+  let candidate = value, { name } = candidate, stage = candidate.stage, paths = Array.isArray(candidate.paths) ? candidate.paths.filter((path) => typeof path == "string") : [];
+  if (typeof name == "string" && !(typeof stage != "string" || !isTaskStage(stage)))
+    return { name, stage, paths };
+}, parseTrackingMap = (raw) => {
+  let parsed = JSON.parse(raw);
+  if (typeof parsed != "object" || parsed === null || !Array.isArray(parsed.entries))
+    return emptyTrackingMap();
+  let entries = parsed.entries.map(normalizeEntry).filter((entry) => entry !== void 0);
+  return { name: PACKAGE_NAME, entries };
+}, readTrackingFile = async (targetDir, rootDir) => {
+  try {
+    let raw = await readFile2(
+      join3(targetDir, rootDir, "tracking.json"),
+      "utf8"
+    );
+    return parseTrackingMap(raw);
+  } catch {
+    return;
+  }
+}, loadTrackingMap = async (targetDir) => {
+  let primary = await readTrackingFile(targetDir, ROOT_DIR);
+  if (primary) return primary;
+  let legacy = await readTrackingFile(targetDir, LEGACY_ROOT_DIR);
+  return legacy || emptyTrackingMap();
 };
 
 // src/core/memory-write.ts
@@ -78,9 +124,34 @@ ${ARCHIVED_HEADING}
 ${LESSONS_HEADING}
 `, today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), cleanText = (text) => text.replace(/\s+/g, " ").trim().replace(/\.+$/, "").trim(), cleanLesson = (slug, lesson) => cleanText(
   lesson.trim().replace(/^-\s*/, "").replace(new RegExp(`^\\[${escapeRegExp(slug)}\\]\\s*`), "")
-), escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), isHeading = (line) => /^##?\s/.test(line), formatOutcomeLine = (record) => {
-  let summary = cleanText(record.outcome), body = record.discarded ? `[discarded] ${summary}` : summary;
-  return `[${record.date}] [${record.slug}]: ${body}. Ref: specs/archive/${record.slug}`;
+), escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), isHeading = (line) => /^##?\s/.test(line), cleanPaths = (paths) => [
+  ...new Set(
+    paths.map((path) => path.trim().replace(/^\.\//, "").replace(/\/+$/, "")).filter((path) => path.length > 0 && !path.includes(","))
+  )
+], formatOutcomeLine = (record) => {
+  let summary = cleanText(record.outcome), body = record.discarded ? `[discarded] ${summary}` : summary, paths = cleanPaths(record.paths ?? []), scope = paths.length > 0 ? ` \xB7 Paths: ${paths.join(", ")}` : "";
+  return `[${record.date}] [${record.slug}]: ${body}. Ref: specs/archive/${record.slug}${scope}`;
+}, resolveRecord = (record, current) => {
+  if (record.outcome !== void 0)
+    return {
+      ...record,
+      outcome: record.outcome,
+      paths: record.paths ?? current?.paths
+    };
+  if (!current)
+    throw new Error(
+      `memory has no entry for "${record.slug}" \u2014 pass an \`outcome\` to create it`
+    );
+  return {
+    ...record,
+    outcome: current.summary,
+    date: current.date,
+    discarded: current.discarded,
+    paths: record.paths ?? current.paths
+  };
+}, sameLesson = (lesson, target) => {
+  let left = cleanText(lesson).toLowerCase(), right = cleanText(target).toLowerCase();
+  return right.length > 0 && left.startsWith(right);
 }, sectionEnd = (lines, start) => {
   let next = lines.findIndex(
     (line, index) => index > start && isHeading(line)
@@ -104,9 +175,12 @@ ${LESSONS_HEADING}
   }
   return lines.includes(ARCHIVED_HEADING) || lines.splice(lines.indexOf(LESSONS_HEADING), 0, ARCHIVED_HEADING, ""), lines;
 }, upsertMemory = (contents, record) => {
-  let lines = ensureSkeleton(contents), line = formatOutcomeLine(record), existing = lines.findIndex(
+  let lines = ensureSkeleton(contents), existing = lines.findIndex(
     (candidate) => parseMemoryLine(candidate)?.slug === record.slug
-  );
+  ), resolved = resolveRecord(
+    record,
+    existing === -1 ? void 0 : parseMemoryLine(lines[existing])
+  ), line = formatOutcomeLine(resolved);
   if (existing !== -1) lines[existing] = line;
   else {
     let archived = lines.indexOf(ARCHIVED_HEADING);
@@ -130,39 +204,54 @@ ${LESSONS_HEADING}
       (candidate) => candidate.startsWith("- [")
     );
   }
+  let forgotten = 0;
+  for (let index = lines.length - 1; index >= 0; index--) {
+    let lesson = parseLessonLine(lines[index]);
+    lesson?.slug === record.slug && (record.forget ?? []).some((target) => sameLesson(lesson.text, target)) && (lines.splice(index, 1), forgotten++);
+  }
   return {
     contents: `${lines.join(`
 `).trimEnd()}
 `,
     line,
     replaced: existing !== -1,
-    lessons: lessons.length
+    lessons: lessons.length,
+    forgotten
   };
 }, parseMemoryPayload = (payload) => {
-  let parsed = JSON.parse(payload), { slug, outcome, date, discarded, lessons } = parsed;
+  let parsed = JSON.parse(payload), { slug, outcome, date, discarded, lessons, paths, forget } = parsed, stringList = (value) => Array.isArray(value) && value.every((item) => typeof item == "string");
   if (typeof slug != "string" || !/^[^\s[\]]+$/.test(slug))
     throw new Error("memory input needs a `slug` without spaces or brackets");
-  if (typeof outcome != "string" || cleanText(outcome).length === 0)
-    throw new Error("memory input needs a non-empty `outcome` string");
+  if (outcome !== void 0 && (typeof outcome != "string" || cleanText(outcome).length === 0))
+    throw new Error("memory `outcome` must be a non-empty string");
   if (date !== void 0 && (typeof date != "string" || !DATE_PATTERN.test(date)))
     throw new Error("memory `date` must be YYYY-MM-DD");
-  if (lessons !== void 0 && (!Array.isArray(lessons) || lessons.some((item) => typeof item != "string")))
-    throw new Error("memory `lessons` must be an array of strings");
+  for (let [name, value] of Object.entries({ lessons, paths, forget }))
+    if (value !== void 0 && !stringList(value))
+      throw new Error(`memory \`${name}\` must be an array of strings`);
+  if (outcome === void 0 && lessons === void 0 && forget === void 0)
+    throw new Error("memory input needs an `outcome`, `lessons`, or `forget`");
   return {
     slug,
     outcome,
     date: date ?? today(),
     discarded: discarded === !0,
-    lessons
+    lessons,
+    paths,
+    forget
   };
-}, recordMemory = async (targetDir, record) => {
-  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join3(targetDir, rootDir, "memory.md"), existing = await readFile2(memoryPath, "utf8").catch(() => ""), result = upsertMemory(existing, record);
-  return result.contents !== existing && (await ensureDir(join3(targetDir, rootDir)), await writeFile2(memoryPath, result.contents, "utf8")), result;
+}, trackedPaths = async (targetDir, slug) => (await loadTrackingMap(targetDir).catch(() => {
+}))?.entries.find((entry) => entry.name === slug)?.paths ?? [], recordMemory = async (targetDir, record) => {
+  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join4(targetDir, rootDir, "memory.md"), existing = await readFile3(memoryPath, "utf8").catch(() => ""), tracked = record.paths === void 0 && record.outcome !== void 0 ? await trackedPaths(targetDir, record.slug) : [], result = upsertMemory(
+    existing,
+    tracked.length > 0 ? { ...record, paths: tracked } : record
+  );
+  return result.contents !== existing && (await ensureDir(join4(targetDir, rootDir)), await writeFile2(memoryPath, result.contents, "utf8")), result;
 };
 
 // src/core/task-index.ts
-import { readdir, readFile as readFile3 } from "node:fs/promises";
-import { join as join4 } from "node:path";
+import { readdir, readFile as readFile4 } from "node:fs/promises";
+import { join as join5 } from "node:path";
 
 // src/core/status.ts
 var STATUS_PATTERN = /\*\*Status:\*\*\s*`(\[PENDING\]|\[IN PROGRESS\]|\[IN REVIEW\]|\[DONE\]|\[DISCARDED\])`/, parseStatus = (contents) => {
@@ -178,7 +267,7 @@ var STAGE_FOLDERS = {
 }, stageFolderName = (stage) => STAGE_FOLDERS[stage];
 
 // src/core/task-index.ts
-var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/, TEMPLATE_SUMMARY = "One paragraph describing the technical solution", readOptional = async (path) => readFile3(path, "utf8").catch(() => ""), clip = (text) => {
+var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/, TEMPLATE_SUMMARY = "One paragraph describing the technical solution", readOptional = async (path) => readFile4(path, "utf8").catch(() => ""), clip = (text) => {
   let clean = text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
   return clean.length > SUMMARY_LIMIT ? `${clean.slice(0, SUMMARY_LIMIT - 1).trimEnd()}\u2026` : clean;
 }, titleOf = (approach, slug) => {
@@ -198,15 +287,15 @@ var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN2 = /^\d{4}-\d{2}-
   )?.[1];
   return value && DATE_PATTERN2.test(value) ? value : void 0;
 }, countOpenQuestions = (contents) => contents.replace(/<!--[\s\S]*?-->/g, "").match(/\*\*Status:\*\*\s*open\b/gi)?.length ?? 0, readStage = async (specsPath, stage) => {
-  let stagePath = join4(specsPath, stageFolderName(stage)), entries = await readdir(stagePath, { withFileTypes: !0 }).catch(
+  let stagePath = join5(specsPath, stageFolderName(stage)), entries = await readdir(stagePath, { withFileTypes: !0 }).catch(
     () => []
   );
   return Promise.all(
     entries.filter((entry) => entry.isDirectory()).map(async (entry) => {
-      let folder = join4(stagePath, entry.name), [approach, report, questions] = await Promise.all([
-        readOptional(join4(folder, "APPROACH.md")),
-        readOptional(join4(folder, "COMPLETION_REPORT.md")),
-        readOptional(join4(folder, "OPEN_QUESTIONS.md"))
+      let folder = join5(stagePath, entry.name), [approach, report, questions] = await Promise.all([
+        readOptional(join5(folder, "APPROACH.md")),
+        readOptional(join5(folder, "COMPLETION_REPORT.md")),
+        readOptional(join5(folder, "OPEN_QUESTIONS.md"))
       ]);
       return {
         slug: entry.name,
@@ -275,7 +364,7 @@ var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN2 = /^\d{4}-\d{2}-
     "## Project context",
     "",
     "- [AGENTS.md](AGENTS.md) \u2014 stack, standards, repository map",
-    "- [memory.md](memory.md) \u2014 archived outcomes and reusable lessons",
+    "- `memory.md` \u2014 archived outcomes and lessons. Do not read it whole: query it with the `recall` hook when the work touches past tasks",
     ""
   ];
   for (let section of SECTIONS) {
@@ -296,14 +385,19 @@ var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN2 = /^\d{4}-\d{2}-
 `;
 }, refreshIndex = async (targetDir) => {
   let rootDir = await resolveSpecRoot(targetDir), contents = renderIndex(await collectIndexEntries(targetDir));
-  return await ensureDir(join4(targetDir, rootDir)), await writeFileOverwrite(join4(targetDir, rootDir, INDEX_FILE), contents), contents;
+  return await ensureDir(join5(targetDir, rootDir)), await writeFileOverwrite(join5(targetDir, rootDir, INDEX_FILE), contents), contents;
 };
 
 // src/hooks/memory/memory.ts
 var memory = async (targetDir, payload) => {
   let result = await recordMemory(targetDir, parseMemoryPayload(payload));
   return await refreshIndex(targetDir), `${JSON.stringify(
-    { line: result.line, replaced: result.replaced, lessons: result.lessons },
+    {
+      line: result.line,
+      replaced: result.replaced,
+      lessons: result.lessons,
+      forgotten: result.forgotten
+    },
     null,
     2
   )}

@@ -107,7 +107,7 @@ var SECTIONS = [
     "## Project context",
     "",
     "- [AGENTS.md](AGENTS.md) \u2014 stack, standards, repository map",
-    "- [memory.md](memory.md) \u2014 archived outcomes and reusable lessons",
+    "- `memory.md` \u2014 archived outcomes and lessons. Do not read it whole: query it with the `recall` hook when the work touches past tasks",
     ""
   ];
   for (let section of SECTIONS) {

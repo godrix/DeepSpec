@@ -196,7 +196,7 @@ export const renderIndex = (entries: IndexEntry[]): string => {
     '## Project context',
     '',
     '- [AGENTS.md](AGENTS.md) — stack, standards, repository map',
-    '- [memory.md](memory.md) — archived outcomes and reusable lessons',
+    '- `memory.md` — archived outcomes and lessons. Do not read it whole: query it with the `recall` hook when the work touches past tasks',
     '',
   ];
 

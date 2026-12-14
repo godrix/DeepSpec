@@ -24,8 +24,9 @@ You are running a **socratic interview** (sabatina) to strengthen the draft **AP
 ### Step 1: Load context
 
 1. Task folder: `APPROACH.md`, `BUSINESS_CONTEXT.md`, `OPEN_QUESTIONS.md`
-2. `.deepspec/AGENTS.md`, `memory.md`
+2. `.deepspec/AGENTS.md`
 3. Relevant source for files in `## Affected Files`
+4. Only when a question touches past work: `node ./.deepspec/hooks/recall.mjs '{"paths":[...],"terms":[...]}'` — hints to verify against the code, not facts
 
 ### Step 2: If user answered a prior question
 

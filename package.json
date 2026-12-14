@@ -27,6 +27,7 @@
   },
   "scripts": {
     "build": "bash scripts/build.sh",
+    "claude": "npm run build && claude --plugin-dir ./plugin",
     "typecheck": "bash scripts/typecheck.sh",
     "lint": "prettier --check .",
     "lint:fix": "prettier --write .",

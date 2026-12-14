@@ -49,26 +49,37 @@ var writeFileOverwrite = async (filePath, contents) => {
 // src/core/memory-view.ts
 import { readFile } from "node:fs/promises";
 import { join as join2 } from "node:path";
-var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, parseMemoryLine = (line) => {
-  let match = line.trim().match(ENTRY_PATTERN);
+var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, PATHS_PATTERN = /\sRef:\s*\S+\s+·\s+Paths:\s*(.*)$/, LESSON_PATTERN = /^- \[([^\]]+)\]\s+(.+)$/, splitPaths = (raw) => raw.split(",").map((path) => path.trim()).filter((path) => path.length > 0), parseMemoryLine = (line) => {
+  let trimmed = line.trim(), match = trimmed.match(ENTRY_PATTERN);
   if (!match) return;
-  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i), pathsRaw = trimmed.match(PATHS_PATTERN)?.[1];
   return {
     date: match[1],
     slug: match[2],
     summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
-    discarded: !!discardedMatch
+    discarded: !!discardedMatch,
+    paths: pathsRaw ? splitPaths(pathsRaw) : []
   };
-}, readMemoryEntries = async (targetDir) => {
-  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join2(targetDir, rootDir, "memory.md"), contents;
-  try {
-    contents = await readFile(memoryPath, "utf8");
-  } catch {
-    return [];
+}, parseLessonLine = (line) => {
+  let match = line.match(LESSON_PATTERN);
+  return match ? { slug: match[1], text: match[2].trim() } : void 0;
+}, parseMemory = (contents) => {
+  let lines = contents.split(`
+`), lessons = /* @__PURE__ */ new Map();
+  for (let line of lines) {
+    let lesson = parseLessonLine(line);
+    lesson && lessons.set(lesson.slug, [
+      ...lessons.get(lesson.slug) ?? [],
+      lesson.text
+    ]);
   }
-  return contents.split(`
-`).map(parseMemoryLine).filter((entry) => entry !== void 0);
-};
+  return lines.map(parseMemoryLine).filter((entry) => entry !== void 0).map((entry) => ({ ...entry, lessons: lessons.get(entry.slug) ?? [] }));
+}, readMemoryContents = async (targetDir) => {
+  let rootDir = await resolveSpecRoot(targetDir);
+  return readFile(join2(targetDir, rootDir, "memory.md"), "utf8").catch(
+    () => ""
+  );
+}, readMemoryEntries = async (targetDir) => parseMemory(await readMemoryContents(targetDir));
 
 // src/core/status.ts
 var STATUS_PATTERN = /\*\*Status:\*\*\s*`(\[PENDING\]|\[IN PROGRESS\]|\[IN REVIEW\]|\[DONE\]|\[DISCARDED\])`/, parseStatus = (contents) => {
@@ -181,7 +192,7 @@ var INDEX_FILE = "INDEX.md", SUMMARY_LIMIT = 140, DATE_PATTERN = /^\d{4}-\d{2}-\
     "## Project context",
     "",
     "- [AGENTS.md](AGENTS.md) \u2014 stack, standards, repository map",
-    "- [memory.md](memory.md) \u2014 archived outcomes and reusable lessons",
+    "- `memory.md` \u2014 archived outcomes and lessons. Do not read it whole: query it with the `recall` hook when the work touches past tasks",
     ""
   ];
   for (let section of SECTIONS) {

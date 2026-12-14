@@ -56,3 +56,6 @@ npx esbuild src/plugin/build.ts \
   --outfile=lib/plugin/build.mjs
 
 node lib/plugin/build.mjs
+
+# Dogfooding: this repo's .deepspec/ always runs the hooks and templates built above
+bash scripts/sync-dogfood.sh

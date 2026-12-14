@@ -8,5 +8,5 @@ Archive a task after Review Gate approval.
 
 - Sets status to `[DONE]` and records your approval
 - Moves `active/` → `archive/`
-- Adds the outcome to `memory.md` and promotes reusable lessons
+- Adds the outcome (scoped by the changed paths) to `memory.md` and promotes at most 3 verified lessons
 - Refreshes `INDEX.md` and offers drafts for follow-ups

@@ -39,6 +39,7 @@ describe('parseMemoryLine', () => {
         slug: 'login',
         summary: 'Login with Google works',
         discarded: false,
+        paths: [],
       }
     );
   });

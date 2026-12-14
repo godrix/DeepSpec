@@ -77,7 +77,7 @@ Any non-trivial deviation should have triggered a re-approval (see Operating Rul
 
 ## Lessons Learned
 
-Concise notes worth promoting to `memory.md` (gotchas, surprises, reusable patterns).
+Concise notes from this task. At completion, at most 3 that were verified, are not derivable from the code, and would change a future decision get promoted to `memory.md`.
 
 - …
 

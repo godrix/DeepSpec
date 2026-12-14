@@ -57,13 +57,20 @@ Move `active/[slug]/` → `archive/[slug]/` (`git mv` when the repo uses git).
 
 ### Step 4: Record outcome and lessons in memory.md
 
-Pick the lessons first: only **reusable** items from `## Lessons Learned` (gotchas, patterns that apply beyond this task). Skip task-specific trivia. Then let the hook write `memory.md` — do not edit it by hand, the format is parsed by `INDEX.md`:
+Bad memory is worse than no memory, so promote lessons sparingly. A lesson goes in only when **all** hold:
+
+1. It was **verified** in this task (a test, a reproduction, a doc you read), not guessed.
+2. It **cannot be learned** by reading the code or `AGENTS.md`.
+3. It would **change a future decision** in this area.
+
+At most **3** per task. When in doubt, promote nothing — `None` is a good answer. Then let the hook write `memory.md` (never edit it by hand; `INDEX.md` and `recall` parse it):
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs '{"slug":"<slug>","outcome":"<one-line outcome>","lessons":["<lesson>"]}'
+node ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs '{"slug":"<slug>","outcome":"<one-line outcome>","paths":["<files or folders changed>"],"lessons":["<lesson>"]}'
 ```
 
 - `outcome` = what now exists, not the intent. One line, no `Ref:` (the hook adds it).
+- `paths` = the files/folders the task changed. They scope the entry so `recall` finds it later. When omitted, the hook uses the task's paths in `tracking.json` — so run it **before** Step 5.
 - `lessons` = plain sentences without the `- [slug]` prefix. Omit the field when there are none.
 - Re-running is safe: the slug's line and lessons are replaced, never duplicated.
 - The payload is single-quoted for the shell: avoid `'` in the text (or write it as `'\''`).

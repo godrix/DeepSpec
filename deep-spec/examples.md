@@ -57,7 +57,7 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
 
 **Agent actions:**
 
-1. **Context Loading** (in order): reads open files, `AGENTS.md`, `memory.md`, scans `src/lib/BufferManager.ts` and `src/screens/RecordingScreen.tsx`.
+1. **Context Loading** (in order): reads open files, `INDEX.md`, `AGENTS.md`, scans `src/lib/BufferManager.ts` and `src/screens/RecordingScreen.tsx`. `INDEX.md` lists an archived task in `src/lib/`, so it runs `recall.mjs '{"paths":["src/lib/BufferManager.ts"]}'`, gets one lesson, and checks it in the code before using it.
 2. Normalizes the name to kebab-case (`auto-save-by-sound`) and confirms no folder with that name exists in `drafts/`, `active/`, or `archive/`.
 3. Creates `.deepspec/specs/drafts/auto-save-by-sound/` and generates the three files using the templates. Excerpts:
 
@@ -106,9 +106,9 @@ The example task is `auto-save-by-sound` (auto-save a recording clip when a loud
 
 1. Moves folder: `.deepspec/specs/drafts/auto-save-by-sound/` → `.deepspec/specs/archive/` (skips `active/`).
 2. Updates `COMPLETION_REPORT.md`: `Status: [DISCARDED]`, discard date, optional reason.
-3. Appends to `.deepspec/memory.md`:
+3. Runs `memory.mjs` with `"discarded":true`, which writes to `.deepspec/memory.md`:
    ```markdown
-   [2026-05-28] [auto-save-by-sound]: [discarded] Product pivot — loud-peak auto-save deferred. Ref: specs/archive/auto-save-by-sound
+   [2026-05-28] [auto-save-by-sound]: [discarded] Product pivot — loud-peak auto-save deferred. Ref: specs/archive/auto-save-by-sound · Paths: src/lib/BufferManager.ts, src/screens/RecordingScreen.tsx
    ```
 4. Confirms: _"Draft auto-save-by-sound discarded and archived. No implementation was started."_
 
@@ -257,10 +257,10 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 1. Runs `validate.mjs` (no errors; warnings were already shown in the package).
 2. Sets `COMPLETION_REPORT.md` → `Status: [DONE]`; Review Gate `User decision: approved (2026-05-11, "ok")`.
 3. Moves folder: `.deepspec/specs/active/auto-save-by-sound/` → `.deepspec/specs/archive/`.
-4. Runs `memory.mjs` with the outcome and the reusable lesson, which writes to `.deepspec/memory.md`:
+4. Runs `memory.mjs` with the outcome, the changed paths, and the one lesson that passed the bar (verified, not in the code, changes a future decision):
 
    ```markdown
-   [2026-05-11] [auto-save-by-sound]: Clips auto-save on loud audio peaks (-12 dBFS, 15s window). Ref: specs/archive/auto-save-by-sound
+   [2026-05-11] [auto-save-by-sound]: Clips auto-save on loud audio peaks (-12 dBFS, 15s window). Ref: specs/archive/auto-save-by-sound · Paths: src/lib/BufferManager.ts, src/screens/RecordingScreen.tsx
 
    ## Lessons
 
@@ -285,7 +285,10 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 ✅ Correct: pause, update APPROACH, ask for re-approval.
 
 ❌ **Reading `archive/` on a hunch:** wastes context.
-✅ Correct: find the task in `INDEX.md` / `memory.md` first; open only the folder that is relevant.
+✅ Correct: find the task in `INDEX.md` or with `recall.mjs` first; open only the folder that is relevant.
+
+❌ **Loading all of `memory.md`:** fills the context and treats old lessons as current facts.
+✅ Correct: `recall.mjs` by paths/keywords when the work touches past tasks; verify each hint in the code; ask when you cannot.
 
 ❌ **Heavy docs on small task:** 3-page APPROACH for a 1-file change.
 ✅ Correct: apply the Task Sizing table — Small tasks get bullet-list APPROACH.

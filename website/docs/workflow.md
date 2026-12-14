@@ -27,7 +27,11 @@ When execution completes, status becomes `[IN REVIEW]`. The agent presents a rev
 
 Your **ok** → `/deepspec.complete-task`
 
-Moves to `archive/`, records the outcome and reusable lessons in `memory.md`, and offers drafts for follow-ups.
+Moves to `archive/`, records the outcome and at most 3 verified lessons in `memory.md`, and offers drafts for follow-ups.
+
+### Memory is queried, not loaded
+
+Agents never read `memory.md` whole. When the work touches paths that archived tasks touched, they run `recall.mjs` and get the few entries that match. Results are hints, not facts: the agent checks them against the current code, the code wins when they disagree, and the agent asks you when it cannot verify one. Bad memory is worse than no memory.
 
 ## INDEX.md
 
@@ -43,7 +47,8 @@ Deterministic operations via `.deepspec/hooks/`:
 
 - `index.mjs` — regenerate `INDEX.md`
 - `list.mjs` — tasks by stage
-- `memory.mjs` — record a task outcome and its lessons in `memory.md` (no duplicates)
+- `memory.mjs` — record a task outcome, its paths, and its lessons in `memory.md` (no duplicates); `forget` removes a stale lesson
+- `recall.mjs` — query `memory.md` by paths and keywords; returns the top matches as hints to verify
 - `track.mjs` — register paths (and refresh `INDEX.md`)
 - `repair.mjs` — fix tracking after renames (and refresh `INDEX.md`)
 - `validate.mjs` — check A-B-C structure and status; warns on open questions, unchecked ACs, and archived tasks missing from `memory.md`

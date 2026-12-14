@@ -8,18 +8,24 @@
 - [AGENTS.md](AGENTS.md) — stack, standards, repository map
 - [memory.md](memory.md) — archived outcomes and reusable lessons
 
-## In review — awaiting user approval (0)
+## In review — awaiting user approval (1)
 
-_None._
+| Task | Status | Open Q | Started | Summary |
+| ---- | ------ | ------ | ------- | ------- |
+| [on-demand-memory](specs/active/on-demand-memory/) | `[IN REVIEW]` | — | 2026-12-14 | Stop loading `memory.md` on every command and turn it into a store the agent queries with a `recall` hook, by paths and keywords, only when… |
 
 ## Active (0)
 
 _None._
 
-## Drafts (0)
+## Drafts (1)
 
-_None._
+| Task | Status | Open Q | Created | Summary |
+| ---- | ------ | ------ | ------- | ------- |
+| [worktree-parallel-tasks](specs/drafts/worktree-parallel-tasks/) | `[PENDING]` | — | 2026-12-14 | Optional worktree mode: on approve, each task gets its own `git worktree` + branch `deepspec/<slug>`, so parallel tasks never share a worki… |
 
-## Archive (0)
+## Archive (1)
 
-_None._
+| Task | Status | Open Q | Closed | Summary |
+| ---- | ------ | ------ | ------- | ------- |
+| [ste-chat-responses](specs/archive/ste-chat-responses/) | `[DONE]` | — | 2026-12-14 | DeepSpec chat replies follow ASD-STE100 (Result/Attention/Changes/Next steps, gate question last) via `ste-summary` or an inline fallback i… |

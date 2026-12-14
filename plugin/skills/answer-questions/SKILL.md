@@ -28,8 +28,9 @@ You are processing **Open Questions** that were blocking a task. The user answer
 ### Step 1: Load context
 
 1. Task `OPEN_QUESTIONS.md`, `APPROACH.md`, `BUSINESS_CONTEXT.md` (and `COMPLETION_REPORT.md` if active)
-2. `.deepspec/AGENTS.md`, `memory.md`
+2. `.deepspec/AGENTS.md`
 3. Source files listed under `## Affected Files` when relevant
+4. Only when an answer refers to past work: `node ${CLAUDE_PLUGIN_ROOT}/scripts/recall.mjs '{"paths":[...],"terms":[...]}'` — hints to verify against the code, not facts
 
 ### Step 2: Normalize answers
 

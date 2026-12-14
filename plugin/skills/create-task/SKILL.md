@@ -33,10 +33,17 @@ You are creating a **draft task** under `.deepspec/specs/drafts/`. This phase is
 1. Open files & terminal output
 2. `.deepspec/INDEX.md` — spot related or overlapping tasks
 3. `.deepspec/AGENTS.md`
-4. `.deepspec/memory.md` — lessons that apply to this area
-5. Related task folders **found via INDEX.md** (only those that matter)
-6. Project source (especially paths named in input)
-7. Ask the user as last resort
+4. Related task folders **found via INDEX.md** (only those that matter)
+5. Project source (especially paths named in input)
+6. Ask the user as last resort
+
+Do **not** read `memory.md` whole. Once you know which paths the task touches, and `INDEX.md` lists archived tasks, recall what is known about them:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/recall.mjs '{"paths":["src/..."],"terms":["<keyword>"]}'
+```
+
+Results are **hints, not facts**: check each one against the current code before it shapes the plan. If the code disagrees, the code wins — offer to forget the lesson (`memory.mjs` with `forget`). An empty result means memory knows nothing here: read the code or ask, never guess.
 
 If an **active or draft** task already covers this work, say so and ask whether to extend it instead of creating a duplicate.
 
