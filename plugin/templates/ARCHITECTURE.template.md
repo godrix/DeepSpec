@@ -1,6 +1,6 @@
 # Architecture — [name]
 
-> Mermaid diagrams for this task. Optional — create via `/deepspec.diagram-architecture`.
+> Mermaid diagrams for this task. Optional — create with the DeepSpec `diagram-architecture` command (or say "Diagram architecture").
 
 ## Context
 

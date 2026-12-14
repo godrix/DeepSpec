@@ -8,7 +8,9 @@ DeepSpec is a zero-ceremony, AI-native Spec-Driven Development (SDD) framework. 
 
 ## Quick start
 
-**Claude Code** — install as a plugin:
+Pick **one** way to install. Each one works on its own — none needs another.
+
+**Claude Code plugin:**
 
 ```text
 /plugin marketplace add godrix/DeepSpec
@@ -17,11 +19,20 @@ DeepSpec is a zero-ceremony, AI-native Spec-Driven Development (SDD) framework. 
 
 Then `/deep-spec:init` in your project. Commands are namespaced (`/deep-spec:create-task`, …).
 
-**Any other agent** — scaffold with the CLI:
+**CLI** — installs native commands for your agent:
 
 ```bash
 npx deep-spec init cursor-agent
 ```
+
+**Standalone skill** — copy one folder, no npm install (needs Node.js ≥ 20 to run its scripts):
+
+```bash
+git clone --depth 1 https://github.com/godrix/DeepSpec /tmp/deepspec
+mkdir -p .claude/skills && cp -R /tmp/deepspec/deep-spec .claude/skills/
+```
+
+Use your agent's skills folder (`.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, …). The skill brings its commands, templates and scripts.
 
 Then in your agent:
 
@@ -44,22 +55,17 @@ drafts/ → (Approve) → active/ → Review Gate → (Complete) → archive/
 | `BUSINESS_CONTEXT.md`  | Why — acceptance criteria for TDD   |
 | `COMPLETION_REPORT.md` | Evidence — status and execution log |
 
-## Installation alternatives
+## Installation options
 
-**CLI (recommended):**
+| Format           | Install                                           | Commands                           | Hooks & templates live in               |
+| ---------------- | ------------------------------------------------- | ---------------------------------- | --------------------------------------- |
+| Claude plugin    | `/plugin install deep-spec@deepspec`              | `/deep-spec:create-task`, …        | the plugin (`${CLAUDE_PLUGIN_ROOT}`)    |
+| CLI              | `npx deep-spec init <agent>`                      | `/deepspec.create-task`, …         | `.deepspec/hooks/` in your repo         |
+| Standalone skill | copy `deep-spec/` into your agent's skills folder | natural language (`"Create task"`) | the skill folder (`deep-spec/scripts/`) |
 
-```bash
-npx deep-spec init <agent>
-```
+All three create the same `.deepspec/` data, so you can switch later. Do not install two at once in one project: the commands would be duplicated.
 
-Available agents: `cursor-agent`, `claude`, `copilot`, `opencode`, `cline`, and more — run `npx deep-spec --help`.
-
-**Manual skill install (retrocompat):**
-
-```bash
-mkdir -p .cursor/skills/deep-spec
-cp -R deep-spec/. .cursor/skills/deep-spec/
-```
+CLI agents: `cursor-agent`, `claude`, `copilot`, `opencode`, `cline`, and more — run `npx deep-spec --help`.
 
 ## Commands
 
@@ -85,8 +91,10 @@ Optional per-task artifact: `ARCHITECTURE.md` (diagrams on demand). The VS Code 
 ```text
 spec/commands/     # operational prompts
 spec/templates/    # A-B-C templates
+spec/SKILL.md      # orchestrator skill source
 src/               # CLI + hooks (TypeScript)
-deep-spec/         # orchestrator skill
+plugin/            # generated Claude Code plugin
+deep-spec/         # generated standalone skill
 .deepspec/         # dogfooded instance
 ```
 

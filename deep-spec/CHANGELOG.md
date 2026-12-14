@@ -18,6 +18,17 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 - **On-demand memory:** agents no longer load `memory.md`. The new `recall.mjs` hook returns the top matches by paths and keywords, as hints to verify against the code (the code wins; ask when unsure). Outcome lines gain an optional `· Paths:` suffix (filled from `tracking.json`), `memory.mjs` accepts `paths` and `forget`, and `complete-task` promotes at most 3 verified lessons. Old `memory.md` files keep working.
 - **`validate` warning:** an archived task with no outcome line in `memory.md`. `complete-task` now runs `validate` with `[DONE]` after archiving.
 - **Chat response style (STE):** every DeepSpec reply in the chat (approval question, review package, archive notice, list, reports) follows ASD-STE100 rules — sections _Result / Attention / Changes / Next steps_, gate question as the last line. Uses the `ste-summary` skill when installed, else an embedded fallback. A-B-C docs, `memory.md` and `AGENTS.md` keep their templates. See `## Response Style (chat)` in `SKILL.md`.
+- **Standalone skill:** `deep-spec/` is now generated from `spec/` and self-contained — `SKILL.md`, every command in `commands/`, all templates, and the scripts (`scaffold` plus every hook) in `scripts/`. Copy the folder into any agent's skills directory; no CLI or plugin needed.
+
+### Changed
+
+- CLI, plugin and skill are independent: none tells the user to install another format. The orchestrator source moved to `spec/SKILL.md`.
+- `scaffold.mjs` is shared by the plugin and the skill, and records `"agent": "skill"` or `"claude-plugin"` in `manifest.json`.
+- The `ARCHITECTURE.md` template names the `diagram-architecture` command without a format-specific prefix.
+
+### Fixed
+
+- Hook scripts did nothing when run through a symlinked path (for example a skill folder linked into `~/.claude/skills`, or macOS `/var` → `/private/var`). `runHook` now compares real paths.
 
 ## [5.2.0] — 2026-11-29
 

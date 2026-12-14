@@ -15,6 +15,12 @@ const ALLOWED_KEYS = {
   'user-invocable': true,
 } satisfies Record<keyof Required<Frontmatter>, true>;
 
+/** The orchestrator (`spec/SKILL.md`) also carries the skill `version` */
+const allowedKeysFor = (file: string): Record<string, true> =>
+  file.endsWith('/SKILL.md')
+    ? { ...ALLOWED_KEYS, version: true }
+    : ALLOWED_KEYS;
+
 const listMarkdownFiles = async (dir: URL): Promise<string[]> => {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
@@ -74,7 +80,7 @@ describe('every spec frontmatter is valid and well-typed', () => {
       );
 
       const unknownKeys = Object.keys(parsed).filter(
-        (key) => !(key in ALLOWED_KEYS)
+        (key) => !(key in allowedKeysFor(file))
       );
 
       strict.deepStrictEqual(

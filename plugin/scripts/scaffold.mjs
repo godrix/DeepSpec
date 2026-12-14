@@ -1,14 +1,21 @@
 #!/usr/bin/env node
 
-// src/plugin/scripts/scaffold.ts
+// src/distribution/scripts/scaffold.ts
 import { readFile } from "node:fs/promises";
 import { cwd, env } from "node:process";
 
 // src/cli/run-hook.ts
+import { realpathSync } from "node:fs";
 import process, { argv, stderr, stdout } from "node:process";
-import { pathToFileURL } from "node:url";
-var runHook = async (moduleUrl, handler) => {
-  if (moduleUrl === pathToFileURL(argv[1]).href)
+import { fileURLToPath } from "node:url";
+var realPath = (path) => {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}, isEntry = (moduleUrl) => argv[1] !== void 0 && realPath(fileURLToPath(moduleUrl)) === realPath(argv[1]), runHook = async (moduleUrl, handler) => {
+  if (isEntry(moduleUrl))
     try {
       stdout.write(await handler(argv.slice(2)));
     } catch (error) {
@@ -16,11 +23,6 @@ var runHook = async (moduleUrl, handler) => {
 `), process.exitCode = 1;
     }
 };
-
-// src/core/brand.ts
-var ROOT_DIR = ".deepspec";
-var PACKAGE_NAME = "deep-spec";
-var ORCHESTRATOR_DIR = "deep-spec";
 
 // src/core/assets.ts
 var TEMPLATE_FILES = {
@@ -32,10 +34,13 @@ var TEMPLATE_FILES = {
   "open-questions": "spec/templates/OPEN_QUESTIONS.template.md",
   architecture: "spec/templates/ARCHITECTURE.template.md"
 };
-var ORCHESTRATOR_PATH = `${ORCHESTRATOR_DIR}/SKILL.md`;
 
 // src/core/scaffold.ts
 import { dirname, join } from "node:path";
+
+// src/core/brand.ts
+var ROOT_DIR = ".deepspec";
+var PACKAGE_NAME = "deep-spec";
 
 // src/core/fs-actions.ts
 import { mkdir, writeFile } from "node:fs/promises";
@@ -209,16 +214,28 @@ var MANIFEST_PATH = `${ROOT_DIR}/manifest.json`, TRACKING_PATH = `${ROOT_DIR}/tr
   ), { created, skipped, manifestPath: MANIFEST_PATH };
 };
 
-// src/plugin/scripts/scaffold.ts
-var pluginRoot = new URL("../", import.meta.url), pluginProvider = {
-  key: "claude-plugin",
-  displayName: "Claude Code plugin",
+// src/distribution/scripts/scaffold.ts
+var bundleRoot = new URL("../", import.meta.url), readOptional = async (path) => {
+  try {
+    return await readFile(new URL(path, bundleRoot), "utf8");
+  } catch {
+    return;
+  }
+}, detectBundle = async () => {
+  let plugin = await readOptional(".claude-plugin/plugin.json");
+  return plugin ? { key: "claude-plugin", version: JSON.parse(plugin).version ?? "0.0.0" } : { key: "skill", version: (await readOptional("SKILL.md"))?.match(/^version:\s*(\S+)\s*$/m)?.[1] ?? "0.0.0" };
+}, bundleProvider = (key) => ({
+  key,
+  displayName: key === "skill" ? "Standalone skill" : "Claude Code plugin",
   buildCommands: () => []
-}, readTemplate = async (relativePath) => {
+}), readTemplate = async (relativePath) => {
   let fileName = relativePath.slice(relativePath.lastIndexOf("/") + 1);
   return {
     fileName,
-    contents: await readFile(new URL(`templates/${fileName}`, pluginRoot), "utf8")
+    contents: await readFile(
+      new URL(`templates/${fileName}`, bundleRoot),
+      "utf8"
+    )
   };
 };
 await runHook(import.meta.url, async () => {
@@ -226,18 +243,16 @@ await runHook(import.meta.url, async () => {
     await Promise.all(
       keys.map(async (key) => [key, await readTemplate(TEMPLATE_FILES[key])])
     )
-  ), manifest = JSON.parse(
-    await readFile(new URL(".claude-plugin/plugin.json", pluginRoot), "utf8")
-  ), assets = {
+  ), bundle = await detectBundle(), assets = {
     commands: {},
     templates,
     hooks: [],
     orchestrator: { fileName: "SKILL.md", contents: "" }
   }, result = await scaffold({
     targetDir: env.CLAUDE_PROJECT_DIR ?? cwd(),
-    provider: pluginProvider,
+    provider: bundleProvider(bundle.key),
     assets,
-    version: manifest.version ?? "0.0.0",
+    version: bundle.version,
     now: /* @__PURE__ */ new Date()
   });
   return `${JSON.stringify(

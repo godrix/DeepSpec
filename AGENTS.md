@@ -79,7 +79,8 @@ Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are
 
 ## 5. How to work in this codebase
 
-- **Spec-first:** commands in `spec/commands/` are the operational source of truth; `deep-spec/SKILL.md` is a thin orchestrator.
+- **Spec-first:** commands in `spec/commands/` are the operational source of truth; `spec/SKILL.md` is a thin orchestrator.
+- **Independent distributions:** CLI, Claude plugin (`plugin/`) and standalone skill (`deep-spec/`) are generated from `spec/`; none may tell the user to install another.
 - **Command / template / hook split:** reasoning in commands, artifact shape in templates, mechanics in hooks.
 - **Agent-agnostic core:** one command source → many agent formats via `src/providers/registry.ts`.
 - **Idempotent init:** `writeFileIfAbsent` — re-init never overwrites user artifacts.
@@ -99,7 +100,7 @@ Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are
 | `spec/templates/` | A-B-C and bootstrap templates                    |
 | `src/`            | TypeScript source (CLI, hooks, providers)        |
 | `lib/`            | Compiled output (generated)                      |
-| `deep-spec/`      | Orchestrator skill payload (retrocompat install) |
+| `deep-spec/`      | Generated standalone skill (do not hand-edit)    |
 | `test/`           | Poku e2e + integration tests                     |
 | `website/`        | Docusaurus documentation site                    |
 | `src/plugin/`     | Claude Code plugin generator + plugin-only hooks |

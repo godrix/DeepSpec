@@ -13,25 +13,25 @@ The change lives only in markdown (`deep-spec/SKILL.md` + `spec/commands/*.md`),
 
 ## Affected Files
 
-| File                                          | Change     | Rationale                                                                 |
-| --------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
-| `deep-spec/SKILL.md`                          | modify     | new `## Response Style (chat)` section — the single source of the rule    |
-| `spec/commands/deepspec.create-task.md`       | modify     | Step 6 (present + approval question) uses the response style              |
-| `spec/commands/deepspec.approve-task.md`      | modify     | Step 6 review package + gate question                                     |
-| `spec/commands/deepspec.revise-task.md`       | modify     | return to the gate                                                        |
-| `spec/commands/deepspec.complete-task.md`     | modify     | Step 7 announce                                                           |
-| `spec/commands/deepspec.discard-task.md`      | modify     | final notice                                                              |
-| `spec/commands/deepspec.answer-questions.md`  | modify     | final reply                                                               |
-| `spec/commands/deepspec.list.md`              | modify     | status summary                                                            |
-| `spec/commands/deepspec.repair.md`            | modify     | repair report                                                             |
-| `spec/commands/deepspec.map-codebase.md`      | modify     | final report                                                              |
-| `spec/commands/deepspec.diagram-architecture.md` | modify  | final report                                                              |
-| `spec/commands/deepspec.interview.md`         | modify     | STE word/sentence rules only — keep one short question, no sections       |
-| `spec/commands/deepspec.init.md`              | modify     | bootstrap report                                                          |
-| `test/integration/spec/response-style.test.ts`| create     | covers AC-1, AC-3, AC-4                                                   |
-| `plugin/**`                                   | regenerate | output of `npm run build` — never hand-edited                             |
-| `deep-spec/CHANGELOG.md`                      | modify     | release note                                                              |
-| `website/docs/**` (workflow page)             | modify     | document the chat response style                                          |
+| File                                             | Change     | Rationale                                                              |
+| ------------------------------------------------ | ---------- | ---------------------------------------------------------------------- |
+| `deep-spec/SKILL.md`                             | modify     | new `## Response Style (chat)` section — the single source of the rule |
+| `spec/commands/deepspec.create-task.md`          | modify     | Step 6 (present + approval question) uses the response style           |
+| `spec/commands/deepspec.approve-task.md`         | modify     | Step 6 review package + gate question                                  |
+| `spec/commands/deepspec.revise-task.md`          | modify     | return to the gate                                                     |
+| `spec/commands/deepspec.complete-task.md`        | modify     | Step 7 announce                                                        |
+| `spec/commands/deepspec.discard-task.md`         | modify     | final notice                                                           |
+| `spec/commands/deepspec.answer-questions.md`     | modify     | final reply                                                            |
+| `spec/commands/deepspec.list.md`                 | modify     | status summary                                                         |
+| `spec/commands/deepspec.repair.md`               | modify     | repair report                                                          |
+| `spec/commands/deepspec.map-codebase.md`         | modify     | final report                                                           |
+| `spec/commands/deepspec.diagram-architecture.md` | modify     | final report                                                           |
+| `spec/commands/deepspec.interview.md`            | modify     | STE word/sentence rules only — keep one short question, no sections    |
+| `spec/commands/deepspec.init.md`                 | modify     | bootstrap report                                                       |
+| `test/integration/spec/response-style.test.ts`   | create     | covers AC-1, AC-3, AC-4                                                |
+| `plugin/**`                                      | regenerate | output of `npm run build` — never hand-edited                          |
+| `deep-spec/CHANGELOG.md`                         | modify     | release note                                                           |
+| `website/docs/**` (workflow page)                | modify     | document the chat response style                                       |
 
 ## Dependencies & Constraints
 
@@ -47,6 +47,7 @@ Inline block added to each command's user-facing step (same text everywhere, mar
 
 ```md
 <!-- response-style -->
+
 **Response style (chat only):** if the `ste-summary` skill is available, apply it to this reply.
 Otherwise use ASD-STE100 rules: user's language, one idea per sentence, active voice,
 max 20 words per instruction / 25 per description, sections in this order and only when
@@ -87,12 +88,12 @@ Rules for collisions:
 
 ## Risks & Mitigations
 
-| Risk                                                             | Likelihood | Mitigation                                                                 |
-| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
-| Agent applies STE to the A-B-C files too                         | med        | explicit "never apply to files" line in every block + AC-2                 |
-| STE sections push the gate question out of the last line        | med        | rule "gate question is the last line"; examples updated                    |
-| Block bloats prompts on every command                            | low        | keep block ≤ 6 lines; full text only in SKILL.md                           |
-| Conflicts with `on-demand-memory` draft on the same command files | low        | small, localized insertions; rebase whichever lands second                 |
+| Risk                                                              | Likelihood | Mitigation                                                 |
+| ----------------------------------------------------------------- | ---------- | ---------------------------------------------------------- |
+| Agent applies STE to the A-B-C files too                          | med        | explicit "never apply to files" line in every block + AC-2 |
+| STE sections push the gate question out of the last line          | med        | rule "gate question is the last line"; examples updated    |
+| Block bloats prompts on every command                             | low        | keep block ≤ 6 lines; full text only in SKILL.md           |
+| Conflicts with `on-demand-memory` draft on the same command files | low        | small, localized insertions; rebase whichever lands second |
 
 ## Out of Scope
 

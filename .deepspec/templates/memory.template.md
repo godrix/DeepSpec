@@ -1,13 +1,13 @@
 # DeepSpec Memory
 
 > Archived outcomes and reusable lessons. Never store full task content here — only index entries and concise notes.
-> Agents do **not** load this file: they query it with `.deepspec/hooks/recall.mjs` (by paths and keywords) and treat results as hints to verify.
+> Agents do **not** load this file: they query it with the DeepSpec `recall` hook (by paths and keywords) and treat results as hints to verify.
 > For the live catalog of every task (drafts, active, in review, archive) see `INDEX.md`.
 
 ## Archived Tasks
 
 <!--
-  Written by the memory hook (.deepspec/hooks/memory.mjs) — one line per completed or discarded task.
+  Written by the DeepSpec `memory` hook — one line per completed or discarded task.
   Re-running for the same slug updates its line, never duplicates it.
 
   Completed:

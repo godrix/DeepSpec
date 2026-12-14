@@ -38,6 +38,25 @@
         "test/integration",
         "website/docs/workflow.md"
       ]
+    },
+    {
+      "name": "standalone-distributions",
+      "stage": "active",
+      "paths": [
+        "src/distribution/",
+        "src/plugin/",
+        "src/skill/",
+        "src/cli/run-hook.ts",
+        "src/core/assets.ts",
+        "spec/",
+        "deep-spec/",
+        "scripts/build.sh",
+        "test/integration/skill/",
+        "test/integration/distribution/",
+        "test/e2e/skill/",
+        ".github/workflows/ci_test.yml",
+        "README.md"
+      ]
     }
   ]
 }

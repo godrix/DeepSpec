@@ -29,7 +29,7 @@ Run the plugin scaffold — idempotent, never overwrites existing files:
 node ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.mjs
 ```
 
-Do **not** run `npx deep-spec init` here: the plugin already provides the commands, and the CLI would install duplicate skills. The layout below is for reference.
+Do **not** install DeepSpec a second way here (CLI or a copied skill folder): the plugin already provides the commands, and a second install duplicates them. The layout below is for reference.
 
 #### Reference layout
 

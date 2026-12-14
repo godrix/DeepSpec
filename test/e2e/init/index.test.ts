@@ -214,11 +214,14 @@ await describe('validate warnings', async () => {
   });
 });
 
-await describe('retrocompat skill templates', async () => {
+await describe('standalone skill templates', async () => {
   await it('deep-spec/templates mirror spec/templates', async () => {
-    const mirrored = await readdir(
-      new URL('deep-spec/templates/', packageRoot)
-    );
+    const [mirrored, sources] = await Promise.all([
+      readdir(new URL('deep-spec/templates/', packageRoot)),
+      readdir(new URL('spec/templates/', packageRoot)),
+    ]);
+
+    strict.deepStrictEqual(mirrored.toSorted(), sources.toSorted());
 
     for (const name of mirrored) {
       const [copy, source] = await Promise.all([
