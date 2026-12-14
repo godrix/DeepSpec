@@ -17,8 +17,8 @@ var runHook = async (moduleUrl, handler) => {
 };
 
 // src/hooks/validate/validate.ts
-import { access as access2, readFile } from "node:fs/promises";
-import { join as join2 } from "node:path";
+import { access as access2, readFile as readFile2 } from "node:fs/promises";
+import { join as join3 } from "node:path";
 
 // src/core/brand.ts
 import { access } from "node:fs/promises";
@@ -34,6 +34,30 @@ var resolveSpecRoot = async (workspacePath) => {
       return ROOT_DIR;
     }
   }
+};
+
+// src/core/memory-view.ts
+import { readFile } from "node:fs/promises";
+import { join as join2 } from "node:path";
+var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, parseMemoryLine = (line) => {
+  let match = line.trim().match(ENTRY_PATTERN);
+  if (!match) return;
+  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+  return {
+    date: match[1],
+    slug: match[2],
+    summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
+    discarded: !!discardedMatch
+  };
+}, readMemoryEntries = async (targetDir) => {
+  let rootDir = await resolveSpecRoot(targetDir), memoryPath = join2(targetDir, rootDir, "memory.md"), contents;
+  try {
+    contents = await readFile(memoryPath, "utf8");
+  } catch {
+    return [];
+  }
+  return contents.split(`
+`).map(parseMemoryLine).filter((entry) => entry !== void 0);
 };
 
 // src/core/status.ts
@@ -58,11 +82,11 @@ var uncheckedAcceptance = (report) => {
   "[IN REVIEW]",
   "[DONE]",
   "[DISCARDED]"
-], STAGE_FOLDERS = ["drafts", "active", "archive"], taskDir = (targetDir, slug, stageFolder, rootDir) => join2(targetDir, rootDir, "specs", stageFolder, slug), findTaskFolder = async (targetDir, slug, rootDir) => {
+], STAGE_FOLDERS = ["drafts", "active", "archive"], taskDir = (targetDir, slug, stageFolder, rootDir) => join3(targetDir, rootDir, "specs", stageFolder, slug), findTaskFolder = async (targetDir, slug, rootDir) => {
   for (let stageFolder of STAGE_FOLDERS)
     try {
       return await access2(
-        join2(
+        join3(
           taskDir(targetDir, slug, stageFolder, rootDir),
           "COMPLETION_REPORT.md"
         )
@@ -86,10 +110,10 @@ var uncheckedAcceptance = (report) => {
     businessContents,
     questionsContents
   ] = await Promise.all([
-    readFile(join2(base, "COMPLETION_REPORT.md"), "utf8"),
-    readFile(join2(base, "APPROACH.md"), "utf8"),
-    readFile(join2(base, "BUSINESS_CONTEXT.md"), "utf8"),
-    readFile(join2(base, "OPEN_QUESTIONS.md"), "utf8").catch(() => "")
+    readFile2(join3(base, "COMPLETION_REPORT.md"), "utf8"),
+    readFile2(join3(base, "APPROACH.md"), "utf8"),
+    readFile2(join3(base, "BUSINESS_CONTEXT.md"), "utf8"),
+    readFile2(join3(base, "OPEN_QUESTIONS.md"), "utf8").catch(() => "")
   ]), status = parseStatus(reportContents);
   VALID_STATUSES.includes(status) || errors.push(`Invalid status: ${status}`), expectStatus && status !== expectStatus && errors.push(`Expected status ${expectStatus}, found ${status}`), approachContents.includes("## Execution Plan") || errors.push("APPROACH.md missing ## Execution Plan"), approachContents.includes("# [A] APPROACH") || errors.push("APPROACH.md missing title marker"), businessContents.includes("# [B] BUSINESS CONTEXT") || errors.push("BUSINESS_CONTEXT.md missing title marker"), reportContents.includes("# [C] COMPLETION REPORT") || errors.push("COMPLETION_REPORT.md missing title marker");
   let openQuestions = countOpenQuestions(questionsContents);
@@ -99,7 +123,9 @@ var uncheckedAcceptance = (report) => {
   let pendingAcs = uncheckedAcceptance(reportContents);
   return pendingAcs.length > 0 && warnings.push(
     `Acceptance Criteria not checked in COMPLETION_REPORT.md: ${pendingAcs.join(", ")}`
-  ), {
+  ), stageFolder === "archive" && ((await readMemoryEntries(targetDir)).some((entry) => entry.slug === slug) || warnings.push(
+    `memory.md has no outcome line for archived task "${slug}" \u2014 record it with the memory hook`
+  )), {
     valid: errors.length === 0,
     slug,
     status,

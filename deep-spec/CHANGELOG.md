@@ -14,6 +14,8 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 - The plugin bundles hooks and templates and calls them through `${CLAUDE_PLUGIN_ROOT}`. Projects keep only `.deepspec/` data, created by the new `scaffold.mjs`.
 - A **SessionStart hook** injects a pipeline digest: tasks in review, active, drafts, and open questions.
 - CI fails when the committed `plugin/` is out of date with its sources.
+- **`memory.mjs` hook:** writes the outcome line and lessons to `memory.md` in the exact format `INDEX.md` parses. Re-running for the same slug replaces its line and lessons. `complete-task` and `discard-task` use it instead of hand-editing.
+- **`validate` warning:** an archived task with no outcome line in `memory.md`. `complete-task` now runs `validate` with `[DONE]` after archiving.
 
 ## [5.2.0] — 2026-11-29
 

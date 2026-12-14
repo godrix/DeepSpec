@@ -257,7 +257,7 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
 1. Runs `validate.mjs` (no errors; warnings were already shown in the package).
 2. Sets `COMPLETION_REPORT.md` → `Status: [DONE]`; Review Gate `User decision: approved (2026-05-11, "ok")`.
 3. Moves folder: `.deepspec/specs/active/auto-save-by-sound/` → `.deepspec/specs/archive/`.
-4. Appends to `.deepspec/memory.md`:
+4. Runs `memory.mjs` with the outcome and the reusable lesson, which writes to `.deepspec/memory.md`:
 
    ```markdown
    [2026-05-11] [auto-save-by-sound]: Clips auto-save on loud audio peaks (-12 dBFS, 15s window). Ref: specs/archive/auto-save-by-sound
@@ -268,7 +268,8 @@ While executing Step 2, the agent discovers `BufferManager.exportClip()` doesn't
    ```
 
 5. Runs `track.mjs` → stage `archive` (INDEX.md moves the task to **Archive**).
-6. Confirms in ≤ 4 lines: archived, memory line, 1 lesson promoted, follow-ups — _"Quer que eu crie um draft para algum?"_
+6. Runs `validate.mjs` with `[DONE]` (no warning: the memory line exists).
+7. Confirms in ≤ 4 lines: archived, memory line, 1 lesson promoted, follow-ups — _"Quer que eu crie um draft para algum?"_
 
 ---
 

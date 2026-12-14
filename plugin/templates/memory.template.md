@@ -6,7 +6,8 @@
 ## Archived Tasks
 
 <!--
-  Append one line per completed or discarded task. Reconcile on re-index: update existing slug, do not duplicate.
+  Written by the memory hook (.deepspec/hooks/memory.mjs) — one line per completed or discarded task.
+  Re-running for the same slug updates its line, never duplicates it.
 
   Completed:
   [YYYY-MM-DD] [slug]: one-line outcome summary. Ref: specs/archive/[slug]
@@ -19,6 +20,6 @@
 
 <!--
   Reusable gotchas and patterns promoted from COMPLETION_REPORT → Lessons Learned.
-  One line each, prefixed with the source slug:
+  Written by the memory hook, one line each, prefixed with the source slug:
   - [slug] lesson
 -->

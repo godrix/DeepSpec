@@ -2,6 +2,7 @@ import type { ValidationResult } from '../../types/core.js';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { resolveSpecRoot } from '../../core/brand.js';
+import { readMemoryEntries } from '../../core/memory-view.js';
 import { parseStatus } from '../../core/status.js';
 import { countOpenQuestions } from '../../core/task-index.js';
 
@@ -126,6 +127,15 @@ export const validateTask = async (
     warnings.push(
       `Acceptance Criteria not checked in COMPLETION_REPORT.md: ${pendingAcs.join(', ')}`
     );
+
+  if (stageFolder === 'archive') {
+    const memory = await readMemoryEntries(targetDir);
+
+    if (!memory.some((entry) => entry.slug === slug))
+      warnings.push(
+        `memory.md has no outcome line for archived task "${slug}" — record it with the memory hook`
+      );
+  }
 
   return {
     valid: errors.length === 0,

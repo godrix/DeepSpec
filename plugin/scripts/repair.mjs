@@ -133,27 +133,25 @@ import { join as join4 } from "node:path";
 // src/core/memory-view.ts
 import { readFile as readFile2 } from "node:fs/promises";
 import { join as join3 } from "node:path";
-var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, readMemoryEntries = async (targetDir) => {
+var ENTRY_PATTERN = /^\[(\d{4}-\d{2}-\d{2})\]\s+\[([^\]]+)\]:\s+(.+?)(?:\.\s+Ref:.*)?$/, parseMemoryLine = (line) => {
+  let match = line.trim().match(ENTRY_PATTERN);
+  if (!match) return;
+  let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+  return {
+    date: match[1],
+    slug: match[2],
+    summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
+    discarded: !!discardedMatch
+  };
+}, readMemoryEntries = async (targetDir) => {
   let rootDir = await resolveSpecRoot(targetDir), memoryPath = join3(targetDir, rootDir, "memory.md"), contents;
   try {
     contents = await readFile2(memoryPath, "utf8");
   } catch {
     return [];
   }
-  let entries = [];
-  for (let line of contents.split(`
-`)) {
-    let match = line.trim().match(ENTRY_PATTERN);
-    if (!match) continue;
-    let summaryRaw = match[3].trim(), discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
-    entries.push({
-      date: match[1],
-      slug: match[2],
-      summary: discardedMatch ? discardedMatch[1].trim() || "Discarded draft" : summaryRaw,
-      discarded: !!discardedMatch
-    });
-  }
-  return entries;
+  return contents.split(`
+`).map(parseMemoryLine).filter((entry) => entry !== void 0);
 };
 
 // src/core/status.ts

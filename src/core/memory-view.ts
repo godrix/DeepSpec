@@ -12,6 +12,25 @@ export type MemoryEntry = {
   discarded: boolean;
 };
 
+/** Parses one `[YYYY-MM-DD] [slug]: summary. Ref: …` line; undefined when it does not match */
+export const parseMemoryLine = (line: string): MemoryEntry | undefined => {
+  const match = line.trim().match(ENTRY_PATTERN);
+
+  if (!match) return undefined;
+
+  const summaryRaw = match[3].trim();
+  const discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
+
+  return {
+    date: match[1],
+    slug: match[2],
+    summary: discardedMatch
+      ? discardedMatch[1].trim() || 'Discarded draft'
+      : summaryRaw,
+    discarded: Boolean(discardedMatch),
+  };
+};
+
 export const readMemoryEntries = async (
   targetDir: string
 ): Promise<MemoryEntry[]> => {
@@ -26,27 +45,10 @@ export const readMemoryEntries = async (
     return [];
   }
 
-  const entries: MemoryEntry[] = [];
-
-  for (const line of contents.split('\n')) {
-    const match = line.trim().match(ENTRY_PATTERN);
-
-    if (!match) continue;
-
-    const summaryRaw = match[3].trim();
-    const discardedMatch = summaryRaw.match(/^\[discarded\]\s*(.*)$/i);
-
-    entries.push({
-      date: match[1],
-      slug: match[2],
-      summary: discardedMatch
-        ? discardedMatch[1].trim() || 'Discarded draft'
-        : summaryRaw,
-      discarded: Boolean(discardedMatch),
-    });
-  }
-
-  return entries;
+  return contents
+    .split('\n')
+    .map(parseMemoryLine)
+    .filter((entry): entry is MemoryEntry => entry !== undefined);
 };
 
 export const formatMemory = (entries: MemoryEntry[]): string => {

@@ -55,25 +55,32 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs '{"slug":"<slug>","expectStatus"
 
 Move `active/[slug]/` → `archive/[slug]/` (`git mv` when the repo uses git).
 
-### Step 4: Index memory.md
+### Step 4: Record outcome and lessons in memory.md
 
-Append under **Archived Tasks** (reconcile — update if slug already indexed):
+Pick the lessons first: only **reusable** items from `## Lessons Learned` (gotchas, patterns that apply beyond this task). Skip task-specific trivia. Then let the hook write `memory.md` — do not edit it by hand, the format is parsed by `INDEX.md`:
 
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs '{"slug":"<slug>","outcome":"<one-line outcome>","lessons":["<lesson>"]}'
 ```
-[YYYY-MM-DD] [slug]: <one-line outcome summary>. Ref: specs/archive/[slug]
-```
 
-Write the outcome (what now exists), not the intent.
+- `outcome` = what now exists, not the intent. One line, no `Ref:` (the hook adds it).
+- `lessons` = plain sentences without the `- [slug]` prefix. Omit the field when there are none.
+- Re-running is safe: the slug's line and lessons are replaced, never duplicated.
+- The payload is single-quoted for the shell: avoid `'` in the text (or write it as `'\''`).
 
-### Step 5: Promote lessons
-
-Copy only **reusable** items from `## Lessons Learned` into `memory.md` → `## Lessons`, one line each, prefixed with the slug: `- [slug] <lesson>`. Skip task-specific trivia.
-
-### Step 6: Update tracking (also refreshes INDEX.md)
+### Step 5: Update tracking (also refreshes INDEX.md)
 
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs '{"entries":[{"name":"<slug>","stage":"archive","paths":[]}]}'
 ```
+
+### Step 6: Verify
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs '{"slug":"<slug>","expectStatus":"[DONE]"}'
+```
+
+Fix any `errors` or memory warning before announcing.
 
 ### Step 7: Announce and hand off
 

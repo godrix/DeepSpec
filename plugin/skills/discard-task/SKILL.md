@@ -35,10 +35,10 @@ You are abandoning a **draft** without implementation.
 
 ### Step 4: Index memory.md
 
-Append under **Archived Tasks** (reconcile — do not duplicate the same slug):
+Let the hook write the line (it reconciles — the same slug is never duplicated):
 
-```
-[YYYY-MM-DD] [slug]: [discarded] <reason or one-line summary>. Ref: specs/archive/[slug]
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/memory.mjs '{"slug":"<slug>","outcome":"<reason or one-line summary>","discarded":true}'
 ```
 
 ### Step 5: Update tracking (also refreshes INDEX.md)

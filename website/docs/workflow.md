@@ -43,6 +43,7 @@ Deterministic operations via `.deepspec/hooks/`:
 
 - `index.mjs` — regenerate `INDEX.md`
 - `list.mjs` — tasks by stage
+- `memory.mjs` — record a task outcome and its lessons in `memory.md` (no duplicates)
 - `track.mjs` — register paths (and refresh `INDEX.md`)
 - `repair.mjs` — fix tracking after renames (and refresh `INDEX.md`)
-- `validate.mjs` — check A-B-C structure and status; warns on open questions and unchecked ACs
+- `validate.mjs` — check A-B-C structure and status; warns on open questions, unchecked ACs, and archived tasks missing from `memory.md`

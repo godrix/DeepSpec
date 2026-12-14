@@ -1,6 +1,7 @@
 import { access, readFile, rename, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { track } from '../hooks/track/track.js';
+import { recordMemory } from './memory-write.js';
 import { locateTask } from './task-locate.js';
 import { loadTrackingMap } from './tracking.js';
 
@@ -82,27 +83,6 @@ const inferSummary = async (folderPath: string): Promise<string> => {
   return 'Discarded draft';
 };
 
-const appendMemoryDiscarded = async (
-  targetDir: string,
-  rootDir: string,
-  slug: string,
-  summary: string
-): Promise<void> => {
-  const memoryPath = join(targetDir, rootDir, 'memory.md');
-  const date = new Date().toISOString().slice(0, 10);
-  const clean = summary.replace(/\s+/g, ' ').trim();
-  const line = `[${date}] [${slug}]: [discarded] ${clean}. Ref: specs/archive/${slug}`;
-  const existing = await readFile(memoryPath, 'utf8').catch(
-    () => '# DeepSpec Memory\n\n## Archived Tasks\n\n## Lessons\n'
-  );
-  const marker = '## Lessons';
-  const updated = existing.includes(marker)
-    ? existing.replace(marker, `${line}\n\n${marker}`)
-    : `${existing.trimEnd()}\n${line}\n`;
-
-  await writeFile(memoryPath, updated, 'utf8');
-};
-
 export const discardDraftTask = async (
   targetDir: string,
   slug: string,
@@ -128,12 +108,12 @@ export const discardDraftTask = async (
 
     await finalizeCompletionReportAsDiscarded(located.folderPath, reason);
     await rename(located.folderPath, targetPath);
-    await appendMemoryDiscarded(
-      targetDir,
-      located.rootDir,
-      located.slug,
-      summary
-    );
+    await recordMemory(targetDir, {
+      slug: located.slug,
+      outcome: summary,
+      date: new Date().toISOString().slice(0, 10),
+      discarded: true,
+    });
     await track(
       targetDir,
       JSON.stringify({
