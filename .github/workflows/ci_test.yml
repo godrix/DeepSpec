@@ -18,5 +18,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Generated Claude Code plugin is committed and up to date
-        run: git diff --exit-code -- plugin .claude-plugin
+      - name: Generated plugin and standalone skill are committed and up to date
+        run: git diff --exit-code -- plugin .claude-plugin deep-spec && test -z "$(git status --porcelain -- plugin .claude-plugin deep-spec)"

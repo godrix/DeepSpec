@@ -5,7 +5,6 @@ import type {
   TemplateKey,
 } from '../types/core.js';
 import { readdir, readFile } from 'node:fs/promises';
-import { ORCHESTRATOR_DIR } from './brand.js';
 
 const COMMAND_FILES: Record<CommandKey, string> = {
   init: 'spec/commands/deepspec.init.md',
@@ -33,7 +32,8 @@ export const TEMPLATE_FILES: Record<TemplateKey, string> = {
 };
 
 const HOOKS_DIR = 'lib/hooks';
-const ORCHESTRATOR_PATH = `${ORCHESTRATOR_DIR}/SKILL.md`;
+/** Source of the orchestrator skill; `deep-spec/` is generated from it */
+const ORCHESTRATOR_PATH = 'spec/SKILL.md';
 
 const fileNameOf = (relativePath: string): string =>
   relativePath.slice(relativePath.lastIndexOf('/') + 1);

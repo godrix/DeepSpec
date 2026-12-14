@@ -1,15 +1,12 @@
 import type { BundledAsset } from '../types/core.js';
-import {
-  copyFile,
-  mkdir,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadAssets } from '../core/assets.js';
+import {
+  readDistributionScripts,
+  readScriptsIn,
+} from '../distribution/scripts.js';
 import { buildPluginFiles, PLUGIN_DIR } from './plugin-build.js';
 import type { PluginMeta } from './plugin-build.js';
 
@@ -42,21 +39,18 @@ export const readPluginMeta = async (packageRoot: URL): Promise<PluginMeta> => {
   };
 };
 
+/** Plugin-only scripts (SessionStart) plus the shared ones (scaffold) */
 export const readPluginScripts = async (
   packageRoot: URL
-): Promise<BundledAsset[]> => {
-  const dir = new URL(PLUGIN_SCRIPTS_DIR, packageRoot);
-  const names = (await readdir(dir))
-    .filter((name) => name.endsWith('.mjs'))
-    .toSorted();
-
-  return Promise.all(
-    names.map(async (fileName) => ({
-      fileName,
-      contents: await readFile(new URL(fileName, dir), 'utf8'),
-    }))
-  );
-};
+): Promise<BundledAsset[]> =>
+  (
+    await Promise.all([
+      readScriptsIn(packageRoot, PLUGIN_SCRIPTS_DIR),
+      readDistributionScripts(packageRoot),
+    ])
+  )
+    .flat()
+    .toSorted((a, b) => a.fileName.localeCompare(b.fileName));
 
 /** Regenerates `plugin/` and `.claude-plugin/marketplace.json` from `spec/` */
 export const writePlugin = async (packageRoot: URL): Promise<number> => {

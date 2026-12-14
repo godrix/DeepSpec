@@ -4,7 +4,13 @@ import type {
   CommandKey,
   CommandWrite,
 } from '../types/core.js';
+import type { Replacement } from '../distribution/rewrite.js';
 import { COMMAND_PREFIX, PACKAGE_NAME, ROOT_DIR } from '../core/brand.js';
+import {
+  apply,
+  bundledPathRewrites,
+  COMMAND_REFERENCE,
+} from '../distribution/rewrite.js';
 import { transformCommand } from '../transform/command-template.js';
 
 /** Plugin name doubles as the skill namespace: `/deep-spec:create-task` */
@@ -23,22 +29,10 @@ export type PluginMeta = {
   author: string;
 };
 
-type Replacement = {
-  from: string | RegExp;
-  to: string;
-  /** Fail the build when the pattern is missing, so source drift is caught */
-  required?: boolean;
-};
-
 /** Hooks live inside the plugin; the project keeps only `.deepspec/` data */
 const PATH_REWRITES: Replacement[] = [
-  { from: /\.\/\.deepspec\/hooks\//g, to: `${PLUGIN_ROOT}/scripts/` },
-  { from: /`\.deepspec\/hooks\//g, to: `\`${PLUGIN_ROOT}/scripts/` },
-  { from: /`\.deepspec\/templates\//g, to: `\`${PLUGIN_ROOT}/templates/` },
-  {
-    from: new RegExp(`/${COMMAND_PREFIX}\\.([a-z-]+)`, 'g'),
-    to: `/${PLUGIN_NAME}:$1`,
-  },
+  ...bundledPathRewrites(PLUGIN_ROOT),
+  { from: COMMAND_REFERENCE, to: `/${PLUGIN_NAME}:$1` },
 ];
 
 const INIT_REWRITES: Replacement[] = [
@@ -53,7 +47,7 @@ const INIT_REWRITES: Replacement[] = [
       `node ${PLUGIN_ROOT}/scripts/scaffold.mjs`,
       '```',
       '',
-      'Do **not** run `npx deep-spec init` here: the plugin already provides the commands, and the CLI would install duplicate skills. The layout below is for reference.',
+      'Do **not** install DeepSpec a second way here (CLI or a copied skill folder): the plugin already provides the commands, and a second install duplicates them. The layout below is for reference.',
       '',
       '#### Reference layout',
     ].join('\n'),
@@ -89,27 +83,6 @@ const ORCHESTRATOR_REWRITES: Replacement[] = [
     required: true,
   },
 ];
-
-const apply = (
-  contents: string,
-  replacements: Replacement[],
-  label: string
-): string =>
-  replacements.reduce((text, { from, to, required }) => {
-    const found =
-      typeof from === 'string' ? text.includes(from) : from.test(text);
-
-    if (typeof from !== 'string') from.lastIndex = 0;
-
-    if (required && !found)
-      throw new Error(
-        `Plugin build: expected text not found in ${label}: ${String(from)}`
-      );
-
-    return typeof from === 'string'
-      ? text.replaceAll(from, to)
-      : text.replace(from, to);
-  }, contents);
 
 const skillFor = (asset: BundledAsset, key: CommandKey): string => {
   const rendered = transformCommand(asset, key, 'skill').replace(

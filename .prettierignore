@@ -7,3 +7,7 @@ website/build/
 website/.docusaurus/
 plugin/
 .claude-plugin/
+deep-spec/SKILL.md
+deep-spec/commands/
+deep-spec/templates/
+deep-spec/scripts/

@@ -14,6 +14,17 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 - The plugin bundles hooks and templates and calls them through `${CLAUDE_PLUGIN_ROOT}`. Projects keep only `.deepspec/` data, created by the new `scaffold.mjs`.
 - A **SessionStart hook** injects a pipeline digest: tasks in review, active, drafts, and open questions.
 - CI fails when the committed `plugin/` is out of date with its sources.
+- **Standalone skill:** `deep-spec/` is now generated from `spec/` and self-contained — `SKILL.md`, every command in `commands/`, all templates, and the scripts (`scaffold`, `index`, `list`, `track`, `repair`, `validate`) in `scripts/`. Copy the folder into any agent's skills directory; no CLI or plugin needed.
+
+### Changed
+
+- CLI, plugin and skill are independent: none tells the user to install another format. The orchestrator source moved to `spec/SKILL.md`.
+- `scaffold.mjs` is shared by the plugin and the skill, and records `"agent": "skill"` or `"claude-plugin"` in `manifest.json`.
+- The `ARCHITECTURE.md` template names the `diagram-architecture` command without a format-specific prefix.
+
+### Fixed
+
+- Hook scripts did nothing when run through a symlinked path (for example a skill folder linked into `~/.claude/skills`, or macOS `/var` → `/private/var`). `runHook` now compares real paths.
 
 ## [5.2.0] — 2026-11-29
 

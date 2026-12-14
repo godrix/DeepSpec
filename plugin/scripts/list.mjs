@@ -4,10 +4,17 @@
 import { cwd } from "node:process";
 
 // src/cli/run-hook.ts
+import { realpathSync } from "node:fs";
 import process, { argv, stderr, stdout } from "node:process";
-import { pathToFileURL } from "node:url";
-var runHook = async (moduleUrl, handler) => {
-  if (moduleUrl === pathToFileURL(argv[1]).href)
+import { fileURLToPath } from "node:url";
+var realPath = (path) => {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}, isEntry = (moduleUrl) => argv[1] !== void 0 && realPath(fileURLToPath(moduleUrl)) === realPath(argv[1]), runHook = async (moduleUrl, handler) => {
+  if (isEntry(moduleUrl))
     try {
       stdout.write(await handler(argv.slice(2)));
     } catch (error) {
