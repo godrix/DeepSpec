@@ -13,21 +13,8 @@
     },
     {
       "name": "worktree-parallel-tasks",
-      "stage": "draft",
-      "paths": [
-        "src/core/brand.ts",
-        "src/core/worktree.ts",
-        "src/core/tracking.ts",
-        "src/types/core.ts",
-        "src/hooks/track",
-        "src/hooks/list",
-        "src/hooks/validate",
-        "src/core/task-index.ts",
-        "spec/commands",
-        "deep-spec/SKILL.md",
-        "test/integration",
-        "website/docs/workflow.md"
-      ]
+      "stage": "archive",
+      "paths": []
     },
     {
       "name": "standalone-distributions",

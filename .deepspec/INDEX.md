@@ -16,16 +16,15 @@ _None._
 
 _None._
 
-## Drafts (1)
+## Drafts (0)
 
-| Task | Status | Open Q | Created | Summary |
-| ---- | ------ | ------ | ------- | ------- |
-| [worktree-parallel-tasks](specs/drafts/worktree-parallel-tasks/) | `[PENDING]` | — | 2026-12-14 | Optional worktree mode: on approve, each task gets its own `git worktree` + branch `deepspec/<slug>`, so parallel tasks never share a worki… |
+_None._
 
-## Archive (3)
+## Archive (4)
 
 | Task | Status | Open Q | Closed | Summary |
 | ---- | ------ | ------ | ------- | ------- |
 | [on-demand-memory](specs/archive/on-demand-memory/) | `[DONE]` | — | 2026-12-14 | memory.md is no longer loaded by commands; agents query it with the recall hook by paths and keywords, and outcome lines carry a Paths suff… |
 | [standalone-distributions](specs/archive/standalone-distributions/) | `[DONE]` | — | 2026-12-14 | deep-spec/ is a generated, self-contained skill (commands, templates, scripts); CLI, plugin and skill each work alone |
 | [ste-chat-responses](specs/archive/ste-chat-responses/) | `[DONE]` | — | 2026-12-14 | DeepSpec chat replies follow ASD-STE100 (Result/Attention/Changes/Next steps, gate question last) via `ste-summary` or an inline fallback i… |
+| [worktree-parallel-tasks](specs/archive/worktree-parallel-tasks/) | `[DONE]` | — | 2026-12-14 | Optional worktree mode: worktree.mjs hook opens a git worktree per approved task (or adopts the current one) and joins it at complete via -… |
