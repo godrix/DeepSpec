@@ -1,6 +1,7 @@
 import { cwd } from 'node:process';
 import { runHook } from '../../cli/run-hook.js';
 import { isTaskStage } from '../../core/tracking.js';
+import { resolveWorkspace } from '../../core/worktree.js';
 import { formatTaskList, listTasks } from './list.js';
 
 /**
@@ -16,5 +17,5 @@ await runHook(import.meta.url, async (args) => {
       ? stageValue
       : undefined;
 
-  return formatTaskList(await listTasks(cwd(), stage));
+  return formatTaskList(await listTasks(await resolveWorkspace(cwd()), stage));
 });

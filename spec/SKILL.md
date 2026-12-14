@@ -118,6 +118,20 @@ Every message you write **in the chat** while running DeepSpec (approval questio
 
 Each command repeats a compact version of this rule (marked `<!-- response-style -->`) so it works on agents that do not load this skill.
 
+## Worktree Mode (optional)
+
+Parallel tasks without mixed branches. Off by default; enable in `.deepspec/config.json` → `worktrees.enabled`.
+
+| Moment                 | What happens                                                                                                         |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Approve                | `worktree.mjs open` creates `../{repo}-worktrees/{slug}` on `deepspec/{slug}`, or adopts the current linked worktree |
+| Execute / Review Round | Code and commits go to the task worktree only                                                                        |
+| Review Gate            | Package shows the branch and its diff against `base`                                                                 |
+| Complete (user OK)     | `worktree.mjs close` merges `--no-ff` (or opens a PR with `join: "pr"`), then removes the worktree                   |
+
+- **One spec root:** specs live in the main checkout's `.deepspec/`. Hooks run from a linked worktree resolve it there.
+- **Conflicts block archive:** a failed merge is aborted; the task stays `[IN REVIEW]`.
+
 ## Operating Rules
 
 - **Approve = execute:** approval → TDD → checklist → Review Gate in one turn.
@@ -143,10 +157,11 @@ Each command repeats a compact version of this rule (marked `<!-- response-style
 - _Open Question_ — blocking decision in a task's `OPEN_QUESTIONS.md`
 - _Segregated Memory_ — `memory.md` holds outcomes + lessons only; `INDEX.md` holds the catalog
 - _Recall_ — on-demand memory query by paths/keywords; results are hints to verify, not facts
+- _Worktree mode_ — one `git worktree` + branch per active task, joined into the base branch at complete
 
 ## Resources
 
 - Templates: `.deepspec/templates/` (or `spec/templates/` in the DeepSpec package)
-- Hooks: `.deepspec/hooks/{index,list,memory,recall,track,repair,validate}.mjs`
+- Hooks: `.deepspec/hooks/{index,list,memory,recall,track,repair,validate,worktree}.mjs`
 - Version history: [CHANGELOG.md](CHANGELOG.md)
 - Walkthrough: [examples.md](examples.md)

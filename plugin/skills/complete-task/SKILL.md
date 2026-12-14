@@ -44,6 +44,19 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs '{"slug":"<slug>","expectStatus"
 - A Review Round still has unexecuted delta steps → finish them first, then re-present the gate.
 - `warnings` non-empty (open questions, unchecked ACs) → they must have been shown in the review package. If the user has not seen them yet, show them and ask the gate question again instead of archiving.
 
+### Step 1b: Join the work (worktree mode)
+
+Join the task's branch **before** archiving. It is a no-op for tasks without a worktree:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/worktree.mjs '{"action":"close","slug":"<slug>"}'
+```
+
+- `"skipped": true` → no worktree; go on.
+- `"join": "merge"`, `"merged": true` → the branch is merged into `base` (`--no-ff`). The hook removed the worktree and the branch unless DeepSpec adopted them (`reused`).
+- `"join": "pr"` → run the commands in `next` (push + `gh pr create`). Report the PR URL. The worktree stays until the PR merges.
+- `"ok": false` → **stop**. Do not archive. The task stays `[IN REVIEW]`. Show `error`, plus `conflicts` or `files` when present. Offer to fix it (commit the worktree, rebase the branch on `base`, or switch the main checkout to `base`) and then ask the gate question again.
+
 ### Step 2: Finalize COMPLETION_REPORT
 
 - ``**Status:** `[DONE]` ``

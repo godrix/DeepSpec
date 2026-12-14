@@ -1,5 +1,6 @@
 import type {
   EntryClassification,
+  TaskWorktree,
   FoldState,
   ItemMatch,
   ObservedEntry,
@@ -35,20 +36,49 @@ export const samePaths = (left: string[], right: string[]): boolean => {
   return left.toSorted().every((path, index) => path === sortedRight[index]);
 };
 
+const WORKTREE_KEYS = ['worktree', 'branch', 'base', 'reused'] as const;
+
+/** Picks the defined worktree fields of an entry */
+export const worktreeOf = (value: TaskWorktree): TaskWorktree =>
+  Object.fromEntries(
+    WORKTREE_KEYS.filter((key) => value[key] !== undefined).map((key) => [
+      key,
+      value[key],
+    ])
+  );
+
+const sameWorktree = (left: TaskWorktree, right: TaskWorktree): boolean =>
+  WORKTREE_KEYS.every((key) => left[key] === right[key]);
+
+/**
+ * Observed worktree fields win; otherwise the existing ones are kept, so later
+ * `track` calls without them do not lose the worktree. Archived tasks drop them.
+ */
+const mergeWorktree = (
+  observed: ObservedEntry,
+  existing?: TrackingEntry
+): TaskWorktree =>
+  observed.stage === 'archive'
+    ? {}
+    : { ...worktreeOf(existing ?? {}), ...worktreeOf(observed) };
+
 const matchItem = (observed: ObservedEntry, map: TrackingMap): ItemMatch => {
   const existing = map.entries.find((entry) => entry.name === observed.name);
 
   if (existing) {
+    const worktree = mergeWorktree(observed, existing);
     const pathsChanged = !samePaths(existing.paths, observed.paths);
     const stageChanged = existing.stage !== observed.stage;
+    const worktreeChanged = !sameWorktree(worktreeOf(existing), worktree);
     const classification: EntryClassification =
-      pathsChanged || stageChanged ? 'moved' : 'unchanged';
+      pathsChanged || stageChanged || worktreeChanged ? 'moved' : 'unchanged';
 
     return {
       entry: {
         name: existing.name,
         stage: observed.stage,
         paths: [...observed.paths],
+        ...worktree,
       },
       classification: { name: existing.name, classification },
     };
@@ -59,6 +89,7 @@ const matchItem = (observed: ObservedEntry, map: TrackingMap): ItemMatch => {
       name: observed.name,
       stage: observed.stage,
       paths: [...observed.paths],
+      ...mergeWorktree(observed),
     },
     classification: { name: observed.name, classification: 'new' },
   };
@@ -99,12 +130,28 @@ const isObservedEntry = (value: unknown): value is ObservedEntry =>
   Array.isArray((value as ObservedEntry).paths) &&
   (value as ObservedEntry).paths.every((path) => typeof path === 'string');
 
+/** Reads the optional worktree fields, ignoring values of the wrong type */
+const parseWorktree = (candidate: Record<string, unknown>): TaskWorktree => {
+  const fields: TaskWorktree = {};
+
+  if (typeof candidate.worktree === 'string' && candidate.worktree.length > 0)
+    fields.worktree = candidate.worktree;
+  if (typeof candidate.branch === 'string' && candidate.branch.length > 0)
+    fields.branch = candidate.branch;
+  if (typeof candidate.base === 'string' && candidate.base.length > 0)
+    fields.base = candidate.base;
+  if (candidate.reused === true) fields.reused = true;
+
+  return fields;
+};
+
 export const toObservedEntries = (value: unknown): ObservedEntry[] =>
   Array.isArray(value)
     ? value.filter(isObservedEntry).map((entry) => ({
         name: entry.name,
         stage: entry.stage,
         paths: [...entry.paths],
+        ...parseWorktree(entry as unknown as Record<string, unknown>),
       }))
     : [];
 
@@ -127,7 +174,7 @@ const normalizeEntry = (value: unknown): TrackingEntry | undefined => {
   if (typeof name !== 'string') return undefined;
   if (typeof stage !== 'string' || !isTaskStage(stage)) return undefined;
 
-  return { name, stage, paths };
+  return { name, stage, paths, ...parseWorktree(candidate) };
 };
 
 const parseTrackingMap = (raw: string): TrackingMap => {

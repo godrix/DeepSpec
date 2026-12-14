@@ -22,7 +22,7 @@ From project root:
 node ./.deepspec/hooks/index.mjs
 ```
 
-Then read `.deepspec/INDEX.md`. It groups tasks into **In review**, **Active**, **Drafts**, and **Archive**, with status, open-question count, date, and one-line summary.
+Then read `.deepspec/INDEX.md`. It groups tasks into **In review**, **Active**, **Drafts**, and **Archive**, with status, open-question count, date, and one-line summary. In worktree mode, active tasks show their branch as `⎇ <branch>` before the summary.
 
 For a quick stage-filtered view without the summaries:
 

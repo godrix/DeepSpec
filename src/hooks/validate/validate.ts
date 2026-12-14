@@ -5,6 +5,7 @@ import { resolveSpecRoot } from '../../core/brand.js';
 import { readMemoryEntries } from '../../core/memory-view.js';
 import { parseStatus } from '../../core/status.js';
 import { countOpenQuestions } from '../../core/task-index.js';
+import { loadTrackingMap } from '../../core/tracking.js';
 
 /** Lists `- [ ] AC-n` items under `## Acceptance Criteria Status`, ignoring explicitly deferred ones */
 export const uncheckedAcceptance = (report: string): string[] => {
@@ -127,6 +128,20 @@ export const validateTask = async (
     warnings.push(
       `Acceptance Criteria not checked in COMPLETION_REPORT.md: ${pendingAcs.join(', ')}`
     );
+
+  const tracked = (await loadTrackingMap(targetDir)).entries.find(
+    (entry) => entry.name === slug
+  );
+
+  if (tracked?.worktree) {
+    try {
+      await access(tracked.worktree);
+    } catch {
+      warnings.push(
+        `tracking.json points to worktree ${tracked.worktree} (${tracked.branch ?? 'no branch'}), but it does not exist — re-run the worktree hook or clear it with track`
+      );
+    }
+  }
 
   if (stageFolder === 'archive') {
     const memory = await readMemoryEntries(targetDir);
