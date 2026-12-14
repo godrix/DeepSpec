@@ -2,9 +2,9 @@
 
 > **The Evidence.** Updated continuously during Active execution.
 
-**Status:** `[IN REVIEW]`
+**Status:** `[DONE]`
 **Started:** 2026-12-14
-**Completed:** —
+**Completed:** 2026-12-14
 
 ## Execution Log
 
@@ -53,7 +53,7 @@
 
 - **Submitted by:** agent (auto on checklist complete)
 - **AC summary:** AC-1 ✅, AC-2 ✅, AC-3 ✅, AC-4 ✅, AC-5 ✅
-- **User decision:** changes requested (Round 1)
+- **User decision:** changes requested (Round 1) → approved (2026-12-14, "trazer pra main e arquivar todas que estão em revisão")
 
 ### Round 1 — 2026-12-14
 

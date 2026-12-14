@@ -3,9 +3,9 @@
 > **The Evidence.** Updated continuously during Active execution.
 > Initialize as `[PENDING]`. Set `[IN REVIEW]` when entering Review Gate. Set `[DONE]` when the user confirms the Review Gate question (or says `"Complete task"`). Set `[DISCARDED]` on `"Discard task"` (draft only).
 
-**Status:** `[IN REVIEW]`
+**Status:** `[DONE]`
 **Started:** 2026-12-14
-**Completed:** YYYY-MM-DD
+**Completed:** 2026-12-14
 
 ## Execution Log
 
@@ -58,7 +58,7 @@
 
 - **Submitted by:** agent (auto on checklist complete)
 - **AC summary:** AC-1 ✅, AC-2 ✅, AC-3 ✅, AC-4 ✅, AC-5 ✅, AC-6 ✅
-- **User decision:** pending
+- **User decision:** approved (2026-12-14, "trazer pra main e arquivar todas que estão em revisão")
 
 ## Test Evidence
 

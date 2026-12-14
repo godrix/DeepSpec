@@ -18,6 +18,8 @@
 -->
 
 [2026-12-14] [ste-chat-responses]: DeepSpec chat replies follow ASD-STE100 (Result/Attention/Changes/Next steps, gate question last) via `ste-summary` or an inline fallback in all 12 commands; artifacts unchanged. Ref: specs/archive/ste-chat-responses · Paths: deep-spec/SKILL.md, spec/commands/, test/integration/spec/response-style.test.ts, plugin/
+[2026-12-14] [on-demand-memory]: memory.md is no longer loaded by commands; agents query it with the recall hook by paths and keywords, and outcome lines carry a Paths suffix. Ref: specs/archive/on-demand-memory · Paths: src/core/memory-view.ts, src/core/memory-write.ts, src/core/memory-recall.ts, src/hooks/memory, src/hooks/recall, src/core/task-index.ts, deep-spec/SKILL.md, spec/commands, spec/templates/memory.template.md
+[2026-12-14] [standalone-distributions]: deep-spec/ is a generated, self-contained skill (commands, templates, scripts); CLI, plugin and skill each work alone. Ref: specs/archive/standalone-distributions · Paths: src/distribution, src/plugin, src/skill, src/cli/run-hook.ts, src/core/assets.ts, spec, deep-spec, scripts/build.sh, test/integration/skill, test/integration/distribution, test/e2e/skill, .github/workflows/ci_test.yml, README.md
 
 ## Lessons
 
@@ -30,3 +32,7 @@
 
 - [ste-chat-responses] Commands must be self-contained: per-agent renders do not load SKILL.md, so cross-cutting rules need a short inline copy plus a marker test.
 - [ste-chat-responses] `.deepspec/` is gitignored, so worktrees have no task state; the dogfooded instance lives in the main checkout.
+- [on-demand-memory] track replaces a task paths with the payload, so archiving with paths [] erases them: read tracking.json before the archive track call
+- [on-demand-memory] Once .deepspec/ is committed, every generated file inside it must also be excluded from Prettier, or the lint fails
+- [standalone-distributions] Templates in spec/templates are copied verbatim into every format, so they must not name a format-specific path such as ./.deepspec/hooks/ or /deepspec.x; the skill AC-2 test catches it
+- [standalone-distributions] A script entry check that compares import.meta.url with argv[1] fails under symlinked paths (macOS /var, skills linked into ~/.claude/skills); compare real paths

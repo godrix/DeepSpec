@@ -3,18 +3,8 @@
   "entries": [
     {
       "name": "on-demand-memory",
-      "stage": "active",
-      "paths": [
-        "src/core/memory-view.ts",
-        "src/core/memory-write.ts",
-        "src/core/memory-recall.ts",
-        "src/hooks/memory",
-        "src/hooks/recall",
-        "src/core/task-index.ts",
-        "deep-spec/SKILL.md",
-        "spec/commands",
-        "spec/templates/memory.template.md"
-      ]
+      "stage": "archive",
+      "paths": []
     },
     {
       "name": "ste-chat-responses",
@@ -41,22 +31,8 @@
     },
     {
       "name": "standalone-distributions",
-      "stage": "active",
-      "paths": [
-        "src/distribution/",
-        "src/plugin/",
-        "src/skill/",
-        "src/cli/run-hook.ts",
-        "src/core/assets.ts",
-        "spec/",
-        "deep-spec/",
-        "scripts/build.sh",
-        "test/integration/skill/",
-        "test/integration/distribution/",
-        "test/e2e/skill/",
-        ".github/workflows/ci_test.yml",
-        "README.md"
-      ]
+      "stage": "archive",
+      "paths": []
     }
   ]
 }

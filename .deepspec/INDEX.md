@@ -8,12 +8,9 @@
 - [AGENTS.md](AGENTS.md) — stack, standards, repository map
 - `memory.md` — archived outcomes and lessons. Do not read it whole: query it with the `recall` hook when the work touches past tasks
 
-## In review — awaiting user approval (2)
+## In review — awaiting user approval (0)
 
-| Task | Status | Open Q | Started | Summary |
-| ---- | ------ | ------ | ------- | ------- |
-| [on-demand-memory](specs/active/on-demand-memory/) | `[IN REVIEW]` | — | 2026-12-14 | Stop loading `memory.md` on every command and turn it into a store the agent queries with a `recall` hook, by paths and keywords, only when… |
-| [standalone-distributions](specs/active/standalone-distributions/) | `[IN REVIEW]` | — | 2026-12-14 | Gerar o skill standalone `deep-spec/` a partir de `spec/` (como já é feito com `plugin/`), com comandos, templates e scripts próprios, para… |
+_None._
 
 ## Active (0)
 
@@ -25,8 +22,10 @@ _None._
 | ---- | ------ | ------ | ------- | ------- |
 | [worktree-parallel-tasks](specs/drafts/worktree-parallel-tasks/) | `[PENDING]` | — | 2026-12-14 | Optional worktree mode: on approve, each task gets its own `git worktree` + branch `deepspec/<slug>`, so parallel tasks never share a worki… |
 
-## Archive (1)
+## Archive (3)
 
 | Task | Status | Open Q | Closed | Summary |
 | ---- | ------ | ------ | ------- | ------- |
+| [on-demand-memory](specs/archive/on-demand-memory/) | `[DONE]` | — | 2026-12-14 | memory.md is no longer loaded by commands; agents query it with the recall hook by paths and keywords, and outcome lines carry a Paths suff… |
+| [standalone-distributions](specs/archive/standalone-distributions/) | `[DONE]` | — | 2026-12-14 | deep-spec/ is a generated, self-contained skill (commands, templates, scripts); CLI, plugin and skill each work alone |
 | [ste-chat-responses](specs/archive/ste-chat-responses/) | `[DONE]` | — | 2026-12-14 | DeepSpec chat replies follow ASD-STE100 (Result/Attention/Changes/Next steps, gate question last) via `ste-summary` or an inline fallback i… |
