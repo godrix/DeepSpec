@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { resolveSpecRoot } from '../../core/brand.js';
 import { parseStatus } from '../../core/status.js';
+import { loadTrackingMap } from '../../core/tracking.js';
 
 export { parseStatus } from '../../core/status.js';
 
@@ -64,11 +65,24 @@ export const listTasks = async (
     ? [stageFilter]
     : ['draft', 'active', 'archive'];
 
-  const nested = await Promise.all(
-    stages.map((stage) => listStageTasks(targetDir, stage, rootDir))
+  const [nested, tracking] = await Promise.all([
+    Promise.all(
+      stages.map((stage) => listStageTasks(targetDir, stage, rootDir))
+    ),
+    loadTrackingMap(targetDir),
+  ]);
+  const branches = new Map(
+    tracking.entries
+      .filter((entry) => entry.branch !== undefined)
+      .map((entry) => [entry.name, entry.branch as string])
   );
 
-  return nested.flat();
+  return nested.flat().map((task) => {
+    const branch =
+      task.stage === 'archive' ? undefined : branches.get(task.slug);
+
+    return branch ? { ...task, branch } : task;
+  });
 };
 
 export const formatTaskList = (tasks: TaskSummary[]): string => {
@@ -98,7 +112,10 @@ export const formatTaskList = (tasks: TaskSummary[]): string => {
 
     lines.push(`\n${stage}:`);
 
-    for (const task of bucket) lines.push(`- ${task.slug} ${task.status}`);
+    for (const task of bucket)
+      lines.push(
+        `- ${task.slug} ${task.status}${task.branch ? ` ⎇ ${task.branch}` : ''}`
+      );
   }
 
   return `${lines.join('\n')}\n`;

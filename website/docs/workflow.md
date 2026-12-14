@@ -44,6 +44,32 @@ Every message the agent writes in the chat during the workflow uses **ASD-STE100
 
 `.deepspec/INDEX.md` is a generated catalog of every task — **In review**, **Active**, **Drafts**, **Archive** — with status, open-question count, date, and one-line summary. Agents read it first; you can open it to see what needs your answer. It is rewritten by the hooks, so never edit it by hand.
 
+## Parallel tasks with worktrees
+
+Run several tasks at once without mixing their code in one branch. Worktree mode is **off by default**. Turn it on in `.deepspec/config.json`:
+
+```json
+{
+  "worktrees": {
+    "enabled": true,
+    "dir": "../{repo}-worktrees/{slug}",
+    "join": "merge"
+  }
+}
+```
+
+| Moment             | What happens                                                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Approve            | A `git worktree` is created on branch `deepspec/<slug>` from `base`. If the session already runs in a linked worktree, DeepSpec adopts it instead. |
+| Execute / revise   | Code and commits go to the task worktree only.                                                                                                     |
+| Review Gate        | The review package shows the branch and its diff against `base`.                                                                                   |
+| Complete (your OK) | `join: "merge"` merges `--no-ff` into `base` and removes the worktree and branch. `join: "pr"` pushes the branch and opens a pull request.         |
+
+- **One spec root.** Specs stay in the main checkout's `.deepspec/`. Hooks run from a linked worktree read and write it there, so `INDEX.md` and `tracking.json` never diverge between branches.
+- **Conflicts block archive.** A failed merge is aborted. The task stays `[IN REVIEW]` and the agent lists the files.
+- **Dirty worktrees block archive.** Commit the task's work before you confirm the Review Gate.
+- `base` is optional. The default is the branch checked out in the main checkout.
+
 ## Discard
 
 `"Discard task"` archives a draft without implementation.
@@ -58,4 +84,5 @@ Deterministic operations via `.deepspec/hooks/`:
 - `recall.mjs` — query `memory.md` by paths and keywords; returns the top matches as hints to verify
 - `track.mjs` — register paths (and refresh `INDEX.md`)
 - `repair.mjs` — fix tracking after renames (and refresh `INDEX.md`)
-- `validate.mjs` — check A-B-C structure and status; warns on open questions, unchecked ACs, and archived tasks missing from `memory.md`
+- `validate.mjs` — check A-B-C structure and status; warns on open questions, unchecked ACs, archived tasks missing from `memory.md`, and tracked worktrees that no longer exist
+- `worktree.mjs` — worktree mode: `open` creates or adopts a task worktree, `close` joins its branch (merge or PR) and cleans up

@@ -45,6 +45,7 @@ If the feedback contradicts an acceptance criterion or Out of Scope, say so and 
 ### Step 2: Execute the delta
 
 - Execute delta steps one at a time (TDD when behavior changes).
+- Worktree mode: work in the task's worktree (`worktree` in `tracking.json`, or re-run `worktree.mjs` `open`) and commit there. Never apply deltas in the main checkout.
 - Log under `COMPLETION_REPORT.md` → `## Review Gate` → `### Round N` (feedback, steps executed, outcome).
 - Update `## Acceptance Criteria Status` / `## Test Evidence` if they changed.
 

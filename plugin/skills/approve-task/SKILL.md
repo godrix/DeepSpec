@@ -49,6 +49,21 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs '{"entries":[{"name":"<slug>","stag
 
 Use paths from `## Affected Files` in APPROACH.md.
 
+### Step 4b: Open the task worktree (worktree mode)
+
+Run on every approval (it is a no-op when the mode is off):
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/worktree.mjs '{"action":"open","slug":"<slug>"}'
+```
+
+- `"enabled": false` → no worktree mode; implement in the current working tree as usual.
+- `"ok": true` → write **all application code** in `worktree` (on `branch`). Switch your session there (`cd <worktree>` or your agent's worktree tool) and check with `git branch --show-current`. Run the project's install step there if dependencies are missing.
+- `"reused": true` → the session already runs in a linked worktree; DeepSpec adopted it and will never remove it.
+- Specs stay in the **main checkout's** `.deepspec/`. Do not edit the copy inside the worktree. Hooks run from the worktree find the main `.deepspec/` on their own.
+- Commit the task's code on the worktree branch as you go (one commit per Execution Plan step is fine). Complete refuses a dirty worktree.
+- `"ok": false` → show `error` and stop; do not implement in the main checkout instead.
+
 ### Step 5: Execute immediately (same turn — mandatory)
 
 **Forbidden closing messages:**
@@ -94,6 +109,7 @@ When every box above `Review Gate` is `[x]`:
    - AC checklist with the test that proves each one
    - Done vs. Execution Plan, plus any Deviations
    - Files touched (paths only)
+   - Worktree mode: the `branch` and `git diff <base>...<branch> --stat` (from the main checkout)
    - Hook `warnings` (open questions, unchecked ACs) — never hide them
 5. End with **exactly one** gate question, e.g.:
 

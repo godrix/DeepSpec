@@ -72,6 +72,14 @@ var STAGE_FOLDERS = {
   archive: "archive"
 }, stageFolderName = (stage) => STAGE_FOLDERS[stage];
 
+// src/core/tracking.ts
+var emptyTrackingMap = () => ({
+  name: PACKAGE_NAME,
+  entries: []
+});
+var serializeTrackingMap = (map) => `${JSON.stringify(map, null, 2)}
+`;
+
 // src/core/task-index.ts
 var INDEX_FILE = "INDEX.md";
 var SECTIONS = [
@@ -100,7 +108,7 @@ var SECTIONS = [
     dateOf: (entry) => entry.completed
   }
 ], row = (entry, section) => {
-  let link = `[${entry.slug}](specs/${stageFolderName(entry.stage)}/${entry.slug}/)`, questions = entry.openQuestions > 0 ? `${entry.openQuestions}` : "\u2014", summary = entry.summary || (entry.title !== entry.slug ? entry.title : "\u2014");
+  let link = `[${entry.slug}](specs/${stageFolderName(entry.stage)}/${entry.slug}/)`, questions = entry.openQuestions > 0 ? `${entry.openQuestions}` : "\u2014", text = entry.summary || (entry.title !== entry.slug ? entry.title : ""), summary = [entry.branch ? `\`\u2387 ${entry.branch}\`` : "", text].filter((part) => part.length > 0).join(" \xB7 ") || "\u2014";
   return `| ${link} | \`${entry.status}\` | ${questions} | ${section.dateOf(entry) ?? "\u2014"} | ${summary} |`;
 }, renderIndex = (entries) => {
   let lines = [
@@ -132,14 +140,6 @@ var SECTIONS = [
 `).trimEnd()}
 `;
 };
-
-// src/core/tracking.ts
-var emptyTrackingMap = () => ({
-  name: PACKAGE_NAME,
-  entries: []
-});
-var serializeTrackingMap = (map) => `${JSON.stringify(map, null, 2)}
-`;
 
 // src/core/scaffold.ts
 var MANIFEST_PATH = `${ROOT_DIR}/manifest.json`, TRACKING_PATH = `${ROOT_DIR}/tracking.json`, SPECS_DIRS = [

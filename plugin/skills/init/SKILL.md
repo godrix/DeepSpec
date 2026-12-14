@@ -89,4 +89,18 @@ Replace all `[PLACEHOLDER]` tokens. Use `TBD` only when discovery fails.
 
 Show the generated `AGENTS.md` summary to the user. Ask them to review before creating any task.
 
+Mention **worktree mode** in one line: each approved task can run in its own `git worktree` and join the base branch at the Review Gate. It is off by default. Enable it only when the user says yes, by writing `.deepspec/config.json`:
+
+```json
+{
+  "worktrees": {
+    "enabled": true,
+    "dir": "../{repo}-worktrees/{slug}",
+    "join": "merge"
+  }
+}
+```
+
+`join` is `"merge"` (local `--no-ff` merge, default) or `"pr"` (push + pull request). `base` is optional (default: the branch checked out in the main checkout).
+
 **Next step:** Run `/deep-spec:create-task` (or say `"Create task [name]"`) when ready to plan work.

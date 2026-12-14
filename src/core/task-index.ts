@@ -6,6 +6,7 @@ import { ensureDir, writeFileOverwrite } from './fs-actions.js';
 import { readMemoryEntries } from './memory-view.js';
 import { parseStatus } from './status.js';
 import { stageFolderName } from './task-locate.js';
+import { loadTrackingMap } from './tracking.js';
 
 export const INDEX_FILE = 'INDEX.md';
 
@@ -22,6 +23,8 @@ export type IndexEntry = {
   openQuestions: number;
   started?: string;
   completed?: string;
+  /** Worktree branch (worktree mode); shown for active tasks */
+  branch?: string;
 };
 
 const readOptional = async (path: string): Promise<string> =>
@@ -114,21 +117,27 @@ export const collectIndexEntries = async (
 ): Promise<IndexEntry[]> => {
   const rootDir = await resolveSpecRoot(targetDir);
   const specsPath = specsDir(targetDir, rootDir);
-  const [stages, memory] = await Promise.all([
+  const [stages, memory, tracking] = await Promise.all([
     Promise.all(
       (['draft', 'active', 'archive'] as TaskStage[]).map((stage) =>
         readStage(specsPath, stage)
       )
     ),
     readMemoryEntries(targetDir),
+    loadTrackingMap(targetDir),
   ]);
   const outcomes = new Map(memory.map((entry) => [entry.slug, entry]));
+  const branches = new Map(
+    tracking.entries.map((entry) => [entry.name, entry.branch])
+  );
 
   return stages
     .flat()
     .map((entry) => {
       const outcome = outcomes.get(entry.slug);
+      const branch = branches.get(entry.slug);
 
+      if (entry.stage === 'active' && branch) return { ...entry, branch };
       if (entry.stage !== 'archive' || !outcome) return entry;
 
       return {
@@ -179,8 +188,10 @@ const SECTIONS: Section[] = [
 const row = (entry: IndexEntry, section: Section): string => {
   const link = `[${entry.slug}](specs/${stageFolderName(entry.stage)}/${entry.slug}/)`;
   const questions = entry.openQuestions > 0 ? `${entry.openQuestions}` : '—';
+  const text = entry.summary || (entry.title !== entry.slug ? entry.title : '');
+  const branch = entry.branch ? `\`⎇ ${entry.branch}\`` : '';
   const summary =
-    entry.summary || (entry.title !== entry.slug ? entry.title : '—');
+    [branch, text].filter((part) => part.length > 0).join(' · ') || '—';
 
   return `| ${link} | \`${entry.status}\` | ${questions} | ${section.dateOf(entry) ?? '—'} | ${summary} |`;
 };
