@@ -44,6 +44,10 @@ You are running a **socratic interview** (sabatina) to strengthen the draft **AP
 
 ### Step 3: Ask exactly one question
 
+<!-- response-style -->
+
+> **Response style (chat only):** if the `ste-summary` skill is available, apply its word and sentence rules to this question — no sections, keep it to one short question. Otherwise: user's language, one idea per sentence, active voice, max 25 words. Never apply this style to files you write (A-B-C docs, `OPEN_QUESTIONS.md`, `memory.md`, `AGENTS.md`).
+
 Pick the **highest-impact** unresolved ambiguity:
 
 - Missing acceptance criteria alignment

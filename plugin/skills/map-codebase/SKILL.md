@@ -60,6 +60,10 @@ Replace `[PLACEHOLDER]` tokens. Use `TBD` only when discovery fails — list wha
 
 ### Step 4: Summarize for the user
 
+<!-- response-style -->
+
+> **Response style (chat only):** if the `ste-summary` skill is available, apply it to this reply. Otherwise use ASD-STE100 rules: user's language, one idea per sentence, active voice, max 20 words per instruction and 25 per description. Use these sections in order, only when they have content: **Result**, **Attention** (`WARNING:` / `CAUTION:`), **Changes / Findings**, **Next steps**. The gate question (if any) is the last line, after the sections. Never apply this style to files you write (A-B-C docs, `OPEN_QUESTIONS.md`, `memory.md`, `AGENTS.md`).
+
 Present a short diff-style summary (what changed vs previous AGENTS.md). Do **not** create a task.
 
 **Next steps:** `/deep-spec:create-task` to plan work, or `/deep-spec:init` if agent commands need reinstall.

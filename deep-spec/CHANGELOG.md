@@ -17,6 +17,7 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 - **`memory.mjs` hook:** writes the outcome line and lessons to `memory.md` in the exact format `INDEX.md` parses. Re-running for the same slug replaces its line and lessons. `complete-task` and `discard-task` use it instead of hand-editing.
 - **On-demand memory:** agents no longer load `memory.md`. The new `recall.mjs` hook returns the top matches by paths and keywords, as hints to verify against the code (the code wins; ask when unsure). Outcome lines gain an optional `· Paths:` suffix (filled from `tracking.json`), `memory.mjs` accepts `paths` and `forget`, and `complete-task` promotes at most 3 verified lessons. Old `memory.md` files keep working.
 - **`validate` warning:** an archived task with no outcome line in `memory.md`. `complete-task` now runs `validate` with `[DONE]` after archiving.
+- **Chat response style (STE):** every DeepSpec reply in the chat (approval question, review package, archive notice, list, reports) follows ASD-STE100 rules — sections _Result / Attention / Changes / Next steps_, gate question as the last line. Uses the `ste-summary` skill when installed, else an embedded fallback. A-B-C docs, `memory.md` and `AGENTS.md` keep their templates. See `## Response Style (chat)` in `SKILL.md`.
 
 ## [5.2.0] — 2026-11-29
 

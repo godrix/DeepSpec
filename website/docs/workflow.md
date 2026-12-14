@@ -33,6 +33,13 @@ Moves to `archive/`, records the outcome and at most 3 verified lessons in `memo
 
 Agents never read `memory.md` whole. When the work touches paths that archived tasks touched, they run `recall.mjs` and get the few entries that match. Results are hints, not facts: the agent checks them against the current code, the code wins when they disagree, and the agent asks you when it cannot verify one. Bad memory is worse than no memory.
 
+## Chat replies (STE)
+
+Every message the agent writes in the chat during the workflow uses **ASD-STE100 (Simplified Technical English)** rules: short sentences, active voice, and up to four sections — _Result_, _Attention_, _Changes / Findings_, _Next steps_. At a gate, the yes/no question is always the last line.
+
+- If the `ste-summary` skill is installed, the agent uses it; otherwise each command carries a compact copy of the rules.
+- The style applies to **chat only**. `APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`, `memory.md` and `AGENTS.md` keep their template format.
+
 ## INDEX.md
 
 `.deepspec/INDEX.md` is a generated catalog of every task — **In review**, **Active**, **Drafts**, **Archive** — with status, open-question count, date, and one-line summary. Agents read it first; you can open it to see what needs your answer. It is rewritten by the hooks, so never edit it by hand.
