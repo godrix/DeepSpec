@@ -14,6 +14,7 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 - The plugin bundles hooks and templates and calls them through `${CLAUDE_PLUGIN_ROOT}`. Projects keep only `.deepspec/` data, created by the new `scaffold.mjs`.
 - A **SessionStart hook** injects a pipeline digest: tasks in review, active, drafts, and open questions.
 - CI fails when the committed `plugin/` is out of date with its sources.
+- **Chat response style (STE):** every DeepSpec reply in the chat (approval question, review package, archive notice, list, reports) follows ASD-STE100 rules — sections _Result / Attention / Changes / Next steps_, gate question as the last line. Uses the `ste-summary` skill when installed, else an embedded fallback. A-B-C docs, `memory.md` and `AGENTS.md` keep their templates. See `## Response Style (chat)` in `SKILL.md`.
 
 ## [5.2.0] — 2026-11-29
 

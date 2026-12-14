@@ -78,6 +78,23 @@ You are a **Tech Lead and Autonomous Developer**:
 | **Medium** | half-day, 3–10 files | Full A-B-C (default)                     |
 | **Large**  | > 1 day, 10+ files   | Full A-B-C + diagram; consider splitting |
 
+## Response Style (chat)
+
+Every message you write **in the chat** while running DeepSpec (approval question, review package, archive notice, list, repair/map reports, answers) uses **ASD-STE100 (Simplified Technical English)** rules, so the user reads state and next action in seconds.
+
+- **Delegate first:** if the `ste-summary` skill is available, apply it to the reply.
+- **Fallback (no skill):** write in the user's language; one idea per sentence; active voice; simple tenses; max **20 words** per instruction and **25** per description; one term per meaning; exact names in `code`.
+- **Sections**, in this order, only when they have content (translate titles — pt: _Resultado_, _Atenção_, _Alterações / Achados_, _Próximos passos_):
+  1. **Result** — 1–3 sentences: what you did and the final state
+  2. **Attention** — `WARNING:` (damage, data loss, cannot undo) / `CAUTION:` (wrong result), before any instruction
+  3. **Changes / Findings** — one fact per bullet
+  4. **Next steps** — numbered, imperative, condition before action
+- **Gate question is the last line:** at a gate, the single gate question comes after the sections and replaces _Next steps_ when it is the only next action.
+- **Short turns stay short:** interview questions and one-line clarifications (_"Arquivo a tarefa agora?"_) use the word/sentence rules only — no sections.
+- **Scope — chat only:** never apply this style to files you write: `APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`, `OPEN_QUESTIONS.md`, `ARCHITECTURE.md`, `memory.md`, `AGENTS.md`. Those follow their templates.
+
+Each command repeats a compact version of this rule (marked `<!-- response-style -->`) so it works on agents that do not load this skill.
+
 ## Operating Rules
 
 - **Approve = execute:** approval → TDD → checklist → Review Gate in one turn.

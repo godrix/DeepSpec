@@ -46,6 +46,10 @@ If the feedback contradicts an acceptance criterion or Out of Scope, say so and 
 
 ### Step 3: Return to the Review Gate (same turn)
 
+<!-- response-style -->
+
+> **Response style (chat only):** if the `ste-summary` skill is available, apply it to this reply. Otherwise use ASD-STE100 rules: user's language, one idea per sentence, active voice, max 20 words per instruction and 25 per description. Use these sections in order, only when they have content: **Result**, **Attention** (`WARNING:` / `CAUTION:`), **Changes / Findings**, **Next steps**. The gate question (if any) is the last line, after the sections. Never apply this style to files you write (A-B-C docs, `OPEN_QUESTIONS.md`, `memory.md`, `AGENTS.md`).
+
 Re-run `/deepspec.approve-task` Step 6 with a **delta-only** package (what changed in this round + current AC status + warnings), and end with the gate question again:
 
 > _"Ajustes da rodada N aplicados. Posso concluir e arquivar? Responda **ok** ou diga o que mais ajustar."_

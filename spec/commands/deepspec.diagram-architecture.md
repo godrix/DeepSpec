@@ -67,6 +67,10 @@ Rules:
 
 ### Step 4: Cross-link APPROACH (optional)
 
+<!-- response-style -->
+
+> **Response style (chat only):** if the `ste-summary` skill is available, apply it to this reply. Otherwise use ASD-STE100 rules: user's language, one idea per sentence, active voice, max 20 words per instruction and 25 per description. Use these sections in order, only when they have content: **Result**, **Attention** (`WARNING:` / `CAUTION:`), **Changes / Findings**, **Next steps**. The gate question (if any) is the last line, after the sections. Never apply this style to files you write (A-B-C docs, `OPEN_QUESTIONS.md`, `memory.md`, `AGENTS.md`).
+
 If APPROACH has `## Architecture` or diagram placeholder, add: _See `ARCHITECTURE.md` in this task folder._
 
 Do **not** move Execution Plan steps into ARCHITECTURE.md.
