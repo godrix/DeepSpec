@@ -30,6 +30,11 @@
       "name": "docs-language",
       "stage": "archive",
       "paths": []
+    },
+    {
+      "name": "plugin-readme-disclosure",
+      "stage": "archive",
+      "paths": []
     }
   ]
 }
