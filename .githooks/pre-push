@@ -1,0 +1,28 @@
+#!/bin/sh
+# DeepSpec release gate (enabled by `npm install` via the `prepare` script).
+# A push to main is blocked while .deepspec/memory.md has archived tasks that
+# deep-spec/CHANGELOG.md does not list yet. Fix: `npm run release`, then push again.
+# Bypass once: `git push --no-verify`.
+
+gate=no
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Branch deletions push an all-zero sha: nothing to release
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  [ "$remote_ref" = "refs/heads/main" ] && gate=yes
+done
+
+[ "$gate" = yes ] || exit 0
+
+root=$(git rev-parse --show-toplevel) || exit 1
+tsx="$root/node_modules/.bin/tsx"
+
+if [ ! -x "$tsx" ]; then
+  echo "pre-push: release check skipped (run npm install to enable it)." >&2
+  exit 0
+fi
+
+cd "$root" || exit 1
+if ! "$tsx" scripts/release.ts --check; then
+  echo "pre-push: push to main blocked. Bypass once with: git push --no-verify" >&2
+  exit 1
+fi

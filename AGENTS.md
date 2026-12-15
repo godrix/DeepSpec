@@ -89,6 +89,7 @@ Maintenance hooks (`index`, `list`, `memory`, `track`, `repair`, `validate`) are
 - **Generated files:** never hand-edit `lib/`, `plugin/`, or a project's `INDEX.md`. Run `npm run build` (it regenerates `plugin/`; CI fails when it is stale).
 - **Mirrors:** `deep-spec/templates/` must match `spec/templates/` (a test enforces it).
 - **Checks:** `npm test` (builds first), `npm run typecheck`, `npm run lint`.
+- **Releases:** `npm run release` turns the `.deepspec/memory.md` outcome lines not yet in `deep-spec/CHANGELOG.md` into a `## [X.Y.Z]` section (hand-written `[Unreleased]` notes plus a generated `### Tasks` list), bumps the version (`package.json`, lockfile, `spec/SKILL.md`; default minor, `-- --bump major|patch`), builds, commits `chore(release): X.Y.Z` and tags `vX.Y.Z`. `-- --dry-run` previews. The versioned `.githooks/pre-push` (enabled by `npm install` through `prepare`) blocks a push to `main` while archived tasks are unreleased; push with `git push --follow-tags`. The tooling lives in `src/release/` + `scripts/release.ts` and is never shipped.
 
 ---
 

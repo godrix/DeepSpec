@@ -32,7 +32,10 @@
     "lint": "prettier --check .",
     "lint:fix": "prettier --write .",
     "pretest": "bash scripts/build.sh",
-    "test": "poku test"
+    "test": "poku test",
+    "release": "tsx scripts/release.ts",
+    "release:check": "tsx scripts/release.ts --check",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",
