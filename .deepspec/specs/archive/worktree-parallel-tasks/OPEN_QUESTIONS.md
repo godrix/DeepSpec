@@ -8,6 +8,7 @@ Set `**Status:** answered` and fill `**Answer:**` when resolved.
 ---
 
 ### Q1 — How to "join" the work at complete
+
 - **Status:** answered
 - **Asked:** 2026-12-14
 - **Blocking:** Execution Plan step 6
@@ -15,6 +16,7 @@ Set `**Status:** answered` and fill `**Answer:**` when resolved.
 - **Answer:** (c) — configurable `worktrees.join: "merge" | "pr"`, default `merge` (local `--no-ff` merge + worktree removal). (2026-12-14)
 
 ### Q2 — Where worktrees live
+
 - **Status:** answered
 - **Asked:** 2026-12-14
 - **Blocking:** Execution Plan step 5 (default only)

@@ -9,13 +9,13 @@ Optional worktree mode: on approve, each task gets its own `git worktree` + bran
 
 Specs stay in **one** place — the main checkout's `.deepspec/` — and only application code lives in the task worktree. This avoids N divergent copies of `INDEX.md` / `tracking.json` (and merge conflicts on generated files). Hooks run from inside a worktree resolve the spec root through `git rev-parse --git-common-dir`, so `track`, `validate`, `list` work from any worktree. The tracking entry stores `worktree` (path) and `branch`. Lifecycle:
 
-| Stage                  | Worktree action                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `approve-task`         | `git worktree add <dir>/<slug> -b deepspec/<slug> <base>`; implement there      |
-| Review Gate (package)  | show `git diff <base>...deepspec/<slug> --stat` + worktree path                 |
-| `revise-task`          | delta steps run in the same worktree                                            |
-| `complete-task` (ok)   | `join: merge` (default): `--no-ff` merge into `<base>`, `git worktree remove`, delete branch · `join: pr`: push branch + open PR, keep worktree until merged |
-| `discard-task`         | draft only → no worktree exists; nothing to do                                  |
+| Stage                 | Worktree action                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `approve-task`        | `git worktree add <dir>/<slug> -b deepspec/<slug> <base>`; implement there                                                                                   |
+| Review Gate (package) | show `git diff <base>...deepspec/<slug> --stat` + worktree path                                                                                              |
+| `revise-task`         | delta steps run in the same worktree                                                                                                                         |
+| `complete-task` (ok)  | `join: merge` (default): `--no-ff` merge into `<base>`, `git worktree remove`, delete branch · `join: pr`: push branch + open PR, keep worktree until merged |
+| `discard-task`        | draft only → no worktree exists; nothing to do                                                                                                               |
 
 Config (`worktrees`): `enabled` (default `false`), `dir` (default `../<repo>-worktrees/<slug>`), `base` (default: current branch at approve), `join` (`merge` | `pr`, default `merge`). If the session already runs in a linked worktree (e.g. Orca), approve reuses it and records its path/branch instead of creating a new one.
 
@@ -23,26 +23,26 @@ Merge conflicts at complete → stop, keep the task `[IN REVIEW]`, report the fi
 
 ## Affected Files
 
-| File                                              | Change | Rationale                                                        |
-| ------------------------------------------------- | ------ | ---------------------------------------------------------------- |
-| `src/core/brand.ts`                               | modify | `resolveSpecRoot` falls back to the main worktree's `.deepspec/` |
-| `src/core/worktree.ts`                            | create | git helpers: common dir, worktree list, is-linked-worktree       |
-| `src/types/core.ts`                               | modify | `TrackingEntry` gets optional `worktree` and `branch`            |
-| `src/core/tracking.ts`                            | modify | preserve/merge `worktree`/`branch` fields                        |
-| `src/hooks/track/track.ts`                        | modify | accept `worktree`/`branch` in entries                            |
-| `src/hooks/list/list.ts`                          | modify | show branch/worktree column for active tasks                     |
-| `src/hooks/validate/validate.ts`                  | modify | warn if tracked worktree path no longer exists                   |
-| `src/core/task-index.ts`                          | modify | INDEX.md shows branch for active / in-review tasks               |
-| `spec/commands/deepspec.approve-task.md`          | modify | create worktree (when mode on) before executing                  |
-| `spec/commands/deepspec.revise-task.md`           | modify | run deltas in the task worktree                                  |
-| `spec/commands/deepspec.complete-task.md`         | modify | merge + cleanup step, conflict guard                             |
-| `spec/commands/deepspec.list.md`                  | modify | mention worktree column                                          |
-| `spec/commands/deepspec.init.md`                  | modify | ask/record the mode in config                                    |
-| `deep-spec/SKILL.md`                              | modify | short note on worktree mode                                      |
-| `test/integration/tracking/*.test.ts`             | modify | AC-1, AC-2, AC-5                                                 |
-| `test/integration/worktree/*.test.ts`             | create | AC-3, AC-4 against a real temp git repo                          |
-| `website/docs/workflow.md`                        | modify | document parallel tasks with worktrees                           |
-| `plugin/` (generated)                             | regen  | rebuild from `spec/`                                             |
+| File                                      | Change | Rationale                                                        |
+| ----------------------------------------- | ------ | ---------------------------------------------------------------- |
+| `src/core/brand.ts`                       | modify | `resolveSpecRoot` falls back to the main worktree's `.deepspec/` |
+| `src/core/worktree.ts`                    | create | git helpers: common dir, worktree list, is-linked-worktree       |
+| `src/types/core.ts`                       | modify | `TrackingEntry` gets optional `worktree` and `branch`            |
+| `src/core/tracking.ts`                    | modify | preserve/merge `worktree`/`branch` fields                        |
+| `src/hooks/track/track.ts`                | modify | accept `worktree`/`branch` in entries                            |
+| `src/hooks/list/list.ts`                  | modify | show branch/worktree column for active tasks                     |
+| `src/hooks/validate/validate.ts`          | modify | warn if tracked worktree path no longer exists                   |
+| `src/core/task-index.ts`                  | modify | INDEX.md shows branch for active / in-review tasks               |
+| `spec/commands/deepspec.approve-task.md`  | modify | create worktree (when mode on) before executing                  |
+| `spec/commands/deepspec.revise-task.md`   | modify | run deltas in the task worktree                                  |
+| `spec/commands/deepspec.complete-task.md` | modify | merge + cleanup step, conflict guard                             |
+| `spec/commands/deepspec.list.md`          | modify | mention worktree column                                          |
+| `spec/commands/deepspec.init.md`          | modify | ask/record the mode in config                                    |
+| `deep-spec/SKILL.md`                      | modify | short note on worktree mode                                      |
+| `test/integration/tracking/*.test.ts`     | modify | AC-1, AC-2, AC-5                                                 |
+| `test/integration/worktree/*.test.ts`     | create | AC-3, AC-4 against a real temp git repo                          |
+| `website/docs/workflow.md`                | modify | document parallel tasks with worktrees                           |
+| `plugin/` (generated)                     | regen  | rebuild from `spec/`                                             |
 
 ## Dependencies & Constraints
 
@@ -88,13 +88,13 @@ Merge conflicts at complete → stop, keep the task `[IN REVIEW]`, report the fi
 
 ## Risks & Mitigations
 
-| Risk                                                         | Likelihood | Mitigation                                                                 |
-| ------------------------------------------------------------ | ---------- | -------------------------------------------------------------------------- |
+| Risk                                                          | Likelihood | Mitigation                                                                 |
+| ------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
 | Agent session stays in the main checkout and edits code there | med        | approve-task tells the agent to `cd`/EnterWorktree and checks `git branch` |
-| Merge conflicts between two parallel tasks                   | med        | merge only at complete; conflict → stay `[IN REVIEW]`, report files        |
+| Merge conflicts between two parallel tasks                    | med        | merge only at complete; conflict → stay `[IN REVIEW]`, report files        |
 | `.deepspec/` committed in the repo → main checkout gets dirty | med        | specs edits are on base branch by design; documented as expected           |
-| Uncommitted work in the worktree at complete                 | med        | complete-task refuses if `git status` in the worktree is dirty             |
-| `node_modules` missing in new worktree                       | high       | approve-task runs the project's install command (from AGENTS.md)           |
+| Uncommitted work in the worktree at complete                  | med        | complete-task refuses if `git status` in the worktree is dirty             |
+| `node_modules` missing in new worktree                        | high       | approve-task runs the project's install command (from AGENTS.md)           |
 
 ## Out of Scope
 
