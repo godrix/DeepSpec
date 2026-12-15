@@ -87,6 +87,23 @@ describe('Claude Code plugin build', () => {
 
     strict(hooks.includes('scripts/session-start.mjs'));
   });
+
+  it('discloses everything it runs in the README (directory submission)', () => {
+    const readme = byPath.get('plugin/README.md') ?? '';
+
+    for (const fact of [
+      '## What it runs',
+      'SessionStart',
+      '.deepspec/',
+      'git worktree',
+      'gh pr create',
+      'no network',
+      'telemetry',
+    ])
+      strict(readme.includes(fact), `README must mention ${fact}`);
+
+    strict(readme.split(/\s+/).filter(Boolean).length >= 40);
+  });
 });
 
 describe('session digest', () => {
