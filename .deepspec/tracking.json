@@ -35,6 +35,11 @@
       "name": "plugin-readme-disclosure",
       "stage": "archive",
       "paths": []
+    },
+    {
+      "name": "directory-minor-warnings",
+      "stage": "archive",
+      "paths": []
     }
   ]
 }

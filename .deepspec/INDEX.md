@@ -20,10 +20,11 @@ _None._
 
 _None._
 
-## Archive (7)
+## Archive (8)
 
 | Task | Status | Open Q | Closed | Summary |
 | ---- | ------ | ------ | ------- | ------- |
+| [directory-minor-warnings](specs/archive/directory-minor-warnings/) | `[DONE]` | — | 2026-12-14 | Generated argument-hint frontmatter is always double-quoted YAML and the plugin SessionStart hook runs in exec form (command node + args);… |
 | [docs-language](specs/archive/docs-language/) | `[DONE]` | — | 2026-12-14 | DeepSpec files use a per-project Docs language from .deepspec/AGENTS.md (prose translated, headings, labels, status tokens, IDs, slugs and… |
 | [memory-changelog-release](specs/archive/memory-changelog-release/) | `[DONE]` | — | 2026-12-14 | npm run release builds the next deep-spec/CHANGELOG.md section and version from unreleased memory.md outcome lines, then commits and tags;… |
 | [on-demand-memory](specs/archive/on-demand-memory/) | `[DONE]` | — | 2026-12-14 | memory.md is no longer loaded by commands; agents query it with the recall hook by paths and keywords, and outcome lines carry a Paths suff… |
