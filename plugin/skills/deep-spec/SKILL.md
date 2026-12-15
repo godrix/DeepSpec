@@ -118,6 +118,19 @@ Every message you write **in the chat** while running DeepSpec (approval questio
 
 Each command repeats a compact version of this rule (marked `<!-- response-style -->`) so it works on agents that do not load this skill.
 
+## Docs Language
+
+DeepSpec files (`APPROACH.md`, `BUSINESS_CONTEXT.md`, `COMPLETION_REPORT.md`, `OPEN_QUESTIONS.md`, `ARCHITECTURE.md`, the outcome and lessons in `memory.md`) are written in **one language per project**, so the team can read them and `recall` keyword matches work.
+
+- **Setting:** `.deepspec/AGENTS.md` → `## DeepSpec` → `- **Docs language:** <tag>` (e.g. `en`, `pt-BR`). `init` sets it to the user's language; `map-codebase` keeps it.
+- **Missing setting:** use the user's language and suggest adding the field once.
+- **Translate:** all prose — the title after the marker, summaries, AC text, steps, decisions, lessons, answers.
+- **Keep English** (hooks and `INDEX.md` parse it): headings (`## Execution Plan`, `## Summary`, …), title markers (`# [A] APPROACH — `), field labels (`**Status:**`, `**Started:**`, `**Blocking:**`, …), status tokens (`[IN REVIEW]`), IDs (`AC-1`, `Q1`, `Step 1`), slugs, paths, code, and the `memory.md` line structure (`Ref:`, `Paths:`).
+- **Existing tasks** keep the language they are written in; never translate a task mid-flight.
+- **Chat** is separate: replies always use the user's language (see Response Style).
+
+Each command that writes files repeats a compact version of this rule (marked `<!-- docs-language -->`).
+
 ## Worktree Mode (optional)
 
 Parallel tasks without mixed branches. Off by default; enable in `.deepspec/config.json` → `worktrees.enabled`.

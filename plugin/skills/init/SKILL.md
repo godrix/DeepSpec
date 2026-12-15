@@ -81,6 +81,8 @@ Run the same structured discovery as `/deep-spec:map-codebase` (read-only):
 
 Replace all `[PLACEHOLDER]` tokens. Use `TBD` only when discovery fails.
 
+Set **Docs language** (section `## DeepSpec`) to the user's language — the language of their messages, as a tag such as `en` or `pt-BR`. Name it in the Step 4 summary so the user can change it before the first task.
+
 ### Step 4: Present for review
 
 <!-- response-style -->

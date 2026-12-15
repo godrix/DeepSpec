@@ -30,6 +30,10 @@ You are running a **socratic interview** (sabatina) to strengthen the draft **AP
 
 ### Step 2: If user answered a prior question
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 - Update `APPROACH.md` (Summary, Execution Plan, Risks, or Affected Files) with the answer.
 - Append to `OPEN_QUESTIONS.md`:
 

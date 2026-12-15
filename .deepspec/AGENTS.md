@@ -10,6 +10,10 @@
 - **Package manager:** npm
 - **Docs site:** Docusaurus (`website/`)
 
+## DeepSpec
+
+- **Docs language:** en
+
 ## Coding Standards
 
 - **Lint/format:** Prettier (`npm run lint`, `npm run lint:fix`)
@@ -27,3 +31,4 @@
 - Start sessions with `npm run claude` so the `/deep-spec:*` commands come from `./plugin` (this repo's source), not the published plugin.
 - `.deepspec/hooks/` and `.deepspec/templates/` are refreshed by `npm run build` (`scripts/sync-dogfood.sh`). Never edit them by hand; commit them with the source change.
 - A change to a command or template usually touches `spec/`, the mirror in `deep-spec/templates/`, and the generated `plugin/` (via `npm run build`).
+- After archiving a task on `main`, run `npm run release` before pushing: the `.githooks/pre-push` gate blocks a push to `main` while `memory.md` has tasks that `deep-spec/CHANGELOG.md` does not list. `deep-spec/CHANGELOG.md` is the one hand-kept file inside `deep-spec/`.

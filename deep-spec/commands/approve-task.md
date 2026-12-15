@@ -67,6 +67,10 @@ node <skill-dir>/scripts/worktree.mjs '{"action":"open","slug":"<slug>"}'
 
 ### Step 5: Execute immediately (same turn — mandatory)
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 **Forbidden closing messages:**
 
 - _"Spec is active and ready for implementation"_

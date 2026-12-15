@@ -35,6 +35,10 @@ You are processing **Open Questions** that were blocking a task. The user answer
 
 ### Step 2: Normalize answers
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 For each question in User Input (or every newly `answered` entry in `OPEN_QUESTIONS.md`):
 
 1. Ensure the entry uses:

@@ -27,6 +27,10 @@ You are producing **`ARCHITECTURE.md`** in the **current task folder** — an an
 
 ### Step 3: Write `ARCHITECTURE.md`
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 Create or update `.deepspec/specs/<stage>/[slug]/ARCHITECTURE.md`.
 
 Structure:

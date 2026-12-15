@@ -74,6 +74,18 @@ Run several tasks at once without mixing their code in one branch. Worktree mode
 
 `"Discard task"` archives a draft without implementation.
 
+## Docs language
+
+Set one language for your DeepSpec documents in `.deepspec/AGENTS.md`:
+
+```markdown
+## DeepSpec
+
+- **Docs language:** pt-BR
+```
+
+`init` fills it with your language. Agents write all prose in it (titles, summaries, acceptance criteria, steps, lessons) but keep headings, field labels, status tokens, IDs, slugs, and paths in English, because the hooks and `INDEX.md` parse them. Without the field, agents use the language you write in. Chat replies always use your language.
+
 ## Hooks
 
 Deterministic operations via `.deepspec/hooks/`:

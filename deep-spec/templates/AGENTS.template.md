@@ -21,6 +21,10 @@
 - **Conventions:** [TEST_CONVENTIONS]
 - **Coverage:** [COVERAGE]
 
+## DeepSpec
+
+- **Docs language:** [DOCS_LANGUAGE]
+
 ## Agent Personas
 
 - **[PERSONA_1]:** [DESCRIPTION]

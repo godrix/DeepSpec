@@ -27,6 +27,10 @@ If the task is still `[IN PROGRESS]`, this is not a review: finish execution ([`
 
 ### Step 1: Record the round
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 Append to `APPROACH.md` under **`## Review Rounds`**:
 
 ```markdown

@@ -60,6 +60,10 @@ node <skill-dir>/scripts/worktree.mjs '{"action":"close","slug":"<slug>"}'
 
 ### Step 2: Finalize COMPLETION_REPORT
 
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
+
 - ``**Status:** `[DONE]` ``
 - `**Completed:** YYYY-MM-DD`
 - Review Gate → `User decision: approved (YYYY-MM-DD)` quoting the user's reply in a few words

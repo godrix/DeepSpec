@@ -58,6 +58,8 @@ Use `${CLAUDE_PLUGIN_ROOT}/templates/AGENTS.template.md` structure and fill:
 
 Replace `[PLACEHOLDER]` tokens. Use `TBD` only when discovery fails — list what you could not detect.
 
+Keep the existing **Docs language** value (section `## DeepSpec`): it is a team decision, not something to discover. When the field is missing, add it with the user's language and mention it in the summary.
+
 ### Step 4: Summarize for the user
 
 <!-- response-style -->

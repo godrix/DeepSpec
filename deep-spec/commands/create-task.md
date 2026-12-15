@@ -44,11 +44,15 @@ Do **not** read `memory.md` whole. Once you know which paths the task touches, a
 node <skill-dir>/scripts/recall.mjs '{"paths":["src/..."],"terms":["<keyword>"]}'
 ```
 
-Results are **hints, not facts**: check each one against the current code before it shapes the plan. If the code disagrees, the code wins — offer to forget the lesson (`memory.mjs` with `forget`). An empty result means memory knows nothing here: read the code or ask, never guess.
+Pass `terms` in the project's Docs language (see `.deepspec/AGENTS.md`); add the English term too when older tasks may use it. Results are **hints, not facts**: check each one against the current code before it shapes the plan. If the code disagrees, the code wins — offer to forget the lesson (`memory.mjs` with `forget`). An empty result means memory knows nothing here: read the code or ask, never guess.
 
 If an **active or draft** task already covers this work, say so and ask whether to extend it instead of creating a duplicate.
 
 ### Step 3: Create the task folder
+
+<!-- docs-language -->
+
+> **Docs language (files only):** write the prose of every DeepSpec file you create or edit here in the **Docs language** from `.deepspec/AGENTS.md` (missing → the user's language; suggest adding the field once). Keep in English what hooks parse: headings, title markers (`# [A] APPROACH — `), field labels (`**Status:**`), status tokens, IDs (`AC-1`, `Q1`), slugs, paths, and code. An existing task keeps the language it is already written in.
 
 Create `.deepspec/specs/drafts/[slug]/` and generate four files from templates:
 
