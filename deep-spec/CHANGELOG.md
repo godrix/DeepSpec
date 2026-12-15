@@ -8,6 +8,12 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 
 ## [Unreleased]
 
+## [5.3.2] — 2026-12-15
+
+### Tasks
+
+- **directory-minor-warnings** — Generated argument-hint frontmatter is always double-quoted YAML and the plugin SessionStart hook runs in exec form (command node + args); the directory credential flag traced to the worktree join pr git push and gh pr create path.
+
 ## [5.3.1] — 2026-12-15
 
 ### Tasks

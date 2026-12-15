@@ -1,6 +1,6 @@
 ---
 name: deep-spec
-version: 5.3.1
+version: 5.3.2
 description: Spec-Driven Development framework that guides tasks from intention to implementation through a 3-stage pipeline (drafts → active → archive) using the A-B-C documentation flow (APPROACH, BUSINESS_CONTEXT, COMPLETION_REPORT), with a generated INDEX.md as the entry point. Use when the user says "Initialize DeepSpec", "Create task", "Approve task", "Complete task", "Discard task", "Revise task", "Map codebase", "Diagram architecture", "Interview task", "Answer questions", "Refinar tarefa", replies ok/sim to a DeepSpec approval or Review Gate question, or mentions DeepSpec, Review Gate, spec-driven development, TDD planning, or the `.deepspec/` folder.
 ---
 
