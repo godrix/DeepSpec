@@ -20,6 +20,16 @@
       "name": "standalone-distributions",
       "stage": "archive",
       "paths": []
+    },
+    {
+      "name": "memory-changelog-release",
+      "stage": "archive",
+      "paths": []
+    },
+    {
+      "name": "docs-language",
+      "stage": "archive",
+      "paths": []
     }
   ]
 }
