@@ -9,7 +9,7 @@
       "name": "deep-spec",
       "source": "./plugin",
       "description": "DeepSpec — Spec-Driven Development framework for AI agents. A 3-stage pipeline (drafts → active → archive) with A-B-C documentation flow.",
-      "version": "5.2.0"
+      "version": "5.3.0"
     }
   ]
 }

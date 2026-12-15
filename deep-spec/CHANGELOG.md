@@ -8,6 +8,8 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 
 ## [Unreleased]
 
+## [5.3.0] — 2026-12-15
+
 ### Added
 
 - **Claude Code plugin** in `plugin/`, generated from `spec/` by `npm run build`, plus a marketplace at `.claude-plugin/marketplace.json`. Install with `/plugin marketplace add godrix/DeepSpec` and `/plugin install deep-spec@deepspec`. Skills are namespaced (`/deep-spec:create-task`, …).
@@ -30,6 +32,15 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 ### Fixed
 
 - Hook scripts did nothing when run through a symlinked path (for example a skill folder linked into `~/.claude/skills`, or macOS `/var` → `/private/var`). `runHook` now compares real paths.
+
+### Tasks
+
+- **ste-chat-responses** — DeepSpec chat replies follow ASD-STE100 (Result/Attention/Changes/Next steps, gate question last) via `ste-summary` or an inline fallback in all 12 commands; artifacts unchanged.
+- **on-demand-memory** — memory.md is no longer loaded by commands; agents query it with the recall hook by paths and keywords, and outcome lines carry a Paths suffix.
+- **standalone-distributions** — deep-spec/ is a generated, self-contained skill (commands, templates, scripts); CLI, plugin and skill each work alone.
+- **worktree-parallel-tasks** — Optional worktree mode: worktree.mjs hook opens a git worktree per approved task (or adopts the current one) and joins it at complete via --no-ff merge or PR; hooks run from a linked worktree use the main checkout .deepspec/.
+- **memory-changelog-release** — npm run release builds the next deep-spec/CHANGELOG.md section and version from unreleased memory.md outcome lines, then commits and tags; .githooks/pre-push blocks pushes to main while tasks are unreleased.
+- **docs-language** — DeepSpec files use a per-project Docs language from .deepspec/AGENTS.md (prose translated, headings, labels, status tokens, IDs, slugs and paths stay English); init sets it, map-codebase keeps it, 8 doc-writing commands carry an inline docs-language rule with a marker test.
 
 ## [5.2.0] — 2026-11-29
 
