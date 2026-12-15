@@ -1,7 +1,7 @@
 ---
 name: revise-task
 description: Handle Review Gate feedback after implementation. Append a Review Round to APPROACH.md, execute delta steps with TDD, and return to the Review Gate asking the user to confirm completion again. Triggered by "Revise task", "Refinar tarefa", or any feedback replying to the Review Gate question at [IN REVIEW].
-argument-hint: Feedback describing post-implementation changes
+argument-hint: "Feedback describing post-implementation changes"
 user-invocable: true
 ---
 

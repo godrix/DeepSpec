@@ -144,7 +144,9 @@ export const pluginHooks = () => ({
         hooks: [
           {
             type: 'command',
-            command: `node "${PLUGIN_ROOT}/scripts/session-start.mjs"`,
+            // Exec form: spawned directly, no shell
+            command: 'node',
+            args: [`${PLUGIN_ROOT}/scripts/session-start.mjs`],
             timeout: 10,
           },
         ],

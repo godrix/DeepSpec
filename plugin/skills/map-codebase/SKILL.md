@@ -1,7 +1,7 @@
 ---
 name: map-codebase
 description: Deep-scan an existing repository and rewrite `.deepspec/AGENTS.md` with tech stack, standards, testing, personas, and a Repository Map. Planning only — no application code.
-argument-hint: Optional paths to prioritize in the repository map
+argument-hint: "Optional paths to prioritize in the repository map"
 user-invocable: true
 ---
 

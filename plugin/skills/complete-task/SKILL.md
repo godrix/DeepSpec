@@ -1,7 +1,7 @@
 ---
 name: complete-task
 description: Close the Review Gate and archive a task. Runs when the user confirms the agent's Review Gate question ("ok", "sim", "pode arquivar", "lgtm") or says "Complete task". Moves active/ to archive/, sets [DONE], records lessons in memory.md, and refreshes INDEX.md — all in the same turn.
-argument-hint: Complete after Review Gate approval
+argument-hint: "Complete after Review Gate approval"
 user-invocable: true
 ---
 

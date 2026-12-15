@@ -88,6 +88,17 @@ describe('Claude Code plugin build', () => {
     strict(hooks.includes('scripts/session-start.mjs'));
   });
 
+  it('runs the SessionStart hook in exec form, without a shell (AC-2)', () => {
+    const hooks = JSON.parse(byPath.get('plugin/hooks/hooks.json') ?? '{}');
+    const hook = hooks.hooks.SessionStart[0].hooks[0];
+
+    strict.strictEqual(hook.type, 'command');
+    strict.strictEqual(hook.command, 'node');
+    strict.deepStrictEqual(hook.args, [
+      '${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs',
+    ]);
+  });
+
   it('discloses everything it runs in the README (directory submission)', () => {
     const readme = byPath.get('plugin/README.md') ?? '';
 

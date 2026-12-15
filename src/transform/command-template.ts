@@ -74,7 +74,8 @@ const injectSkillFrontmatter = (
   const lines = [`name: ${skillName(key)}`, frontmatter.trim()];
 
   if (!hasField(frontmatter, 'argument-hint'))
-    lines.push(`argument-hint: ${ARGUMENT_HINTS[key]}`);
+    // Double-quoted (JSON is valid YAML): hints may contain `: `, which breaks a plain YAML scalar
+    lines.push(`argument-hint: ${JSON.stringify(ARGUMENT_HINTS[key])}`);
 
   if (withUserInvocable && !hasField(frontmatter, 'user-invocable'))
     lines.push('user-invocable: true');

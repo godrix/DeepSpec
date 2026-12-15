@@ -1,7 +1,7 @@
 ---
 name: discard-task
 description: Discard a draft task without implementation. Moves the task from drafts/ to archive/, indexes memory.md as [discarded], and sets COMPLETION_REPORT status to [DISCARDED].
-argument-hint: Optional discard reason
+argument-hint: "Optional discard reason"
 user-invocable: true
 ---
 

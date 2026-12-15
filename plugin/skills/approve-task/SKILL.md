@@ -1,7 +1,7 @@
 ---
 name: approve-task
 description: Approve a draft task, move it to active/, lock the Execution Plan, implement immediately in the same turn using TDD, and end at the Review Gate asking the user to confirm completion. Triggered by "Approve task", by the user confirming the agent's approval question ("ok", "sim", "pode"), or by re-approval after Deviations.
-argument-hint: Optional task slug if multiple drafts exist
+argument-hint: "Optional task slug if multiple drafts exist"
 user-invocable: true
 ---
 

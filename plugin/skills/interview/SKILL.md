@@ -1,7 +1,7 @@
 ---
 name: interview
 description: Interview the user with exactly one focused question per turn to refine APPROACH.md before approval. Planning only — no application code.
-argument-hint: Optional task slug or answer to the previous interview question
+argument-hint: "Optional task slug or answer to the previous interview question"
 user-invocable: true
 ---
 

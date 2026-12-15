@@ -1,7 +1,7 @@
 ---
 name: list
 description: List DeepSpec tasks by pipeline stage (drafts, active, review, archive) with COMPLETION_REPORT status and open questions. Refreshes the generated INDEX.md; changes nothing else.
-argument-hint: Optional stage filter: drafts, active, or archive
+argument-hint: "Optional stage filter: drafts, active, or archive"
 user-invocable: true
 ---
 

@@ -91,3 +91,53 @@ describe('every spec frontmatter is valid and well-typed', () => {
     });
   }
 });
+
+/** Generated outputs: what the plugin and the standalone skill actually ship */
+const GENERATED_DIRS = ['plugin/skills/', 'deep-spec/'].map(
+  (dir) => new URL(dir, packageRoot)
+);
+
+const generated = (
+  await Promise.all(
+    (await Promise.all(GENERATED_DIRS.map(listMarkdownFiles)))
+      .flat()
+      .map(async (file) => {
+        const frontmatter = frontmatterOf(await readFile(file, 'utf8'));
+
+        return frontmatter === null ? null : { file, frontmatter };
+      })
+  )
+).filter((entry) => entry !== null);
+
+describe('generated frontmatter is strict YAML (AC-1)', () => {
+  it('finds generated files with frontmatter', () => {
+    strict(generated.length > 0);
+  });
+
+  for (const { file, frontmatter } of generated)
+    it(`${file} has no unquoted value containing ": "`, () => {
+      for (const line of frontmatter.split('\n')) {
+        const value = line.match(/^[a-z-]+:\s(.*)$/)?.[1] ?? '';
+
+        strict(
+          !(value.includes(': ') && !/^["']/.test(value)),
+          `quote this value: ${line}`
+        );
+      }
+
+      strict.strictEqual(typeof parse<Frontmatter>(frontmatter), 'object');
+    });
+
+  it('keeps the list argument-hint text intact', async () => {
+    const list = await readFile(
+      new URL('plugin/skills/list/SKILL.md', packageRoot),
+      'utf8'
+    );
+    const parsed = parse<Frontmatter>(frontmatterOf(list) ?? '');
+
+    strict.strictEqual(
+      parsed['argument-hint'],
+      'Optional stage filter: drafts, active, or archive'
+    );
+  });
+});

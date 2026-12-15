@@ -1,7 +1,7 @@
 ---
 name: create-task
 description: Create a new DeepSpec task in drafts/ with the A-B-C documentation flow (APPROACH, BUSINESS_CONTEXT, COMPLETION_REPORT). Planning only — no application code. Optionally scope by task name, affected paths, or a free-form description. Ends by asking the user to approve the plan.
-argument-hint: Task name, affected paths, or a description of the work to plan
+argument-hint: "Task name, affected paths, or a description of the work to plan"
 user-invocable: true
 ---
 

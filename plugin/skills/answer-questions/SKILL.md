@@ -1,7 +1,7 @@
 ---
 name: answer-questions
 description: Incorporate user answers to open questions from OPEN_QUESTIONS.md (often submitted via the DeepSpec panel) and continue the blocked work. Planning updates allowed; implement only when the task is already active.
-argument-hint: Optional task slug, question ids, or answers already saved from the DeepSpec panel
+argument-hint: "Optional task slug, question ids, or answers already saved from the DeepSpec panel"
 user-invocable: true
 ---
 

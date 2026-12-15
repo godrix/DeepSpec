@@ -1,7 +1,7 @@
 ---
 name: init
 description: Bootstrap DeepSpec in the current project. Creates `.deepspec/` scaffolding, copies templates and hooks, installs agent commands, and generates AGENTS.md from a context discovery scan of the repository.
-argument-hint: Leave empty to bootstrap DeepSpec in the current project
+argument-hint: "Leave empty to bootstrap DeepSpec in the current project"
 user-invocable: true
 ---
 

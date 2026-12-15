@@ -1,7 +1,7 @@
 ---
 name: repair
 description: Repair DeepSpec tracking after file renames or moves. Realigns tracking.json with current task paths from APPROACH.md artifacts. Maintenance only — never edits A-B-C prose. Can migrate legacy `.spec.md/` to `.deepspec/` when requested.
-argument-hint: Optional task slug to repair tracking for
+argument-hint: "Optional task slug to repair tracking for"
 user-invocable: true
 ---
 

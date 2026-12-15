@@ -1,7 +1,7 @@
 ---
 name: diagram-architecture
 description: Create or update ARCHITECTURE.md for the current task with Mermaid diagrams (flow, components, sequence). Planning only — no application code unless task is already active and diagram reflects implemented state.
-argument-hint: Optional task slug or diagram focus (sequence, components, data-flow)
+argument-hint: "Optional task slug or diagram focus (sequence, components, data-flow)"
 user-invocable: true
 ---
 
