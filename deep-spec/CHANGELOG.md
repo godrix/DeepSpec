@@ -8,6 +8,12 @@ This project follows [Semantic Versioning](https://semver.org/): **major** = bre
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-15
+
+### Tasks
+
+- **plugin-readme-disclosure** — Generated plugin README discloses everything the plugin runs (local node scripts writing only .deepspec/, read-only SessionStart digest, opt-in git worktree commands, opt-in git push and gh pr create) and states no network access or telemetry, ready for the Anthropic directory scan.
+
 ## [5.3.0] — 2026-12-15
 
 ### Added
